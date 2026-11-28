@@ -17,7 +17,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link
-        href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Narrow:wght@400;700&family=Caveat:wght@400;700&family=Kalam:wght@400;700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Narrow:wght@400;700&family=Caveat:wght@400;700&family=Kalam:wght@400;700&family=Roboto+Mono:wght@400;700&display=swap"
         rel="stylesheet">
     <style>
         /* ── Custom Fonts from GitHub ── */
@@ -284,6 +284,8 @@
             color: #fb923c;
         }
     </style>
+    <link rel="stylesheet" href="playbook.css">
+    <script src="playbook.js" defer></script>
 </head>
 
 <body class="min-h-screen flex flex-col bg-zinc-950">
@@ -318,6 +320,7 @@
                     class="nav-link text-white hover:text-yellow-400 transition">WATCH</a>
                 <a href="#live" class="nav-link text-white hover:text-yellow-400 transition">LIVE</a>
                 <a href="draft.html" class="nav-link text-yellow-400 hover:text-yellow-300 transition font-bold">DRAFT</a>
+                <a href="#playbook" class="nav-link text-white hover:text-yellow-400 transition">PLAYBOOK</a>
                 <a href="#newsletter" class="nav-link text-white hover:text-yellow-400 transition">COMMUNITY</a>
                 <a href="#hosts" class="nav-link text-white hover:text-yellow-400 transition">HOSTS</a>
                 <a href="#patreon" class="nav-link text-white hover:text-yellow-400 transition">PATREON</a>
@@ -729,18 +732,107 @@
     <!-- ═══════════════════════════════════════
      THE PLAYBOOK — DUAL OFFENSE + DEFENSE
 ═══════════════════════════════════════ -->
-    <section class="py-16 relative overflow-hidden" style="background-color:#0f172a;">
+    <section id="playbook" class="py-16 relative overflow-hidden" style="background-color:#0f172a;">
         <div class="absolute inset-0 opacity-10 pointer-events-none"
             style="background-image:linear-gradient(rgba(59,130,246,0.2) 1px,transparent 1px),linear-gradient(90deg,rgba(59,130,246,0.2) 1px,transparent 1px);background-size:40px 40px;">
         </div>
         <div class="container mx-auto px-4 relative z-10">
-            <div class="text-center mb-8">
+            <div class="text-center mb-6">
                 <h2 class="anton-font text-3xl md:text-4xl text-white tracking-wider mb-2">THE PLAYBOOK</h2>
-                <p class="text-gray-400">Set <span class="text-red-400 font-bold">Offense</span> AND
-                    <span class="text-blue-400 font-bold">Defense</span> simultaneously — full field, both units on
-                    canvas at once.</p>
+                <p class="text-gray-400">Every snap of the season, searchable — pick a team, filter by game, quarter,
+                    clock and play type, and watch how it unfolded. Or draw up your own.</p>
             </div>
 
+            <div class="pb-tabs" role="tablist" aria-label="Playbook views">
+                <button type="button" role="tab" id="pb-tab-real" aria-selected="true" aria-controls="pb">Real plays</button>
+                <button type="button" role="tab" id="pb-tab-draw" aria-selected="false" aria-controls="pb-draw">Draw board</button>
+            </div>
+
+            <!-- PLAY BREAKDOWN (playbook.js / playbook.css) -->
+            <div id="pb" role="tabpanel" aria-labelledby="pb-tab-real">
+                <div class="pb-meta" id="pb-meta">Play data loads as you scroll here…</div>
+                <div class="pb-stage" aria-label="Play reconstruction">
+                    <div class="pb-canvas-wrap">
+                        <canvas id="pb-field" width="1180" height="524" role="img" aria-label="Field diagram of the selected play"></canvas>
+                        <div class="pb-badge">RECONSTRUCTION</div>
+                        <div class="pb-empty" id="pb-empty">Pick a play from the list below.</div>
+                    </div>
+                    <div class="pb-transport">
+                        <button class="pb-tbtn pb-primary" id="pb-playBtn" type="button">▶ Play</button>
+                        <button class="pb-tbtn" id="pb-restartBtn" type="button">↺ Restart</button>
+                        <input type="range" id="pb-scrub" min="0" max="1000" value="0" aria-label="Scrub through the play">
+                        <select class="pb-tsel" id="pb-speed" aria-label="Playback speed">
+                            <option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option>
+                        </select>
+                    </div>
+                    <div class="pb-card" id="pb-card" hidden>
+                        <div class="pb-situation" id="pb-situation"></div>
+                        <div class="pb-result" id="pb-result"></div>
+                        <div class="pb-facts" id="pb-facts"></div>
+                        <div class="pb-desc" id="pb-desc"></div>
+                        <div class="pb-legend">
+                            <span><span class="pb-sw" id="pb-swOff"></span>Offense</span>
+                            <span><span class="pb-sw" id="pb-swDef" style="background:transparent;border:2px solid"></span>Defense</span>
+                            <span><span class="pb-sw" style="background:#facc15;border-radius:2px"></span>First-down line</span>
+                            <span><span class="pb-sw" style="background:#3b82f6;border-radius:2px"></span>Line of scrimmage</span>
+                            <span>Ball path, direction, depth and result come from the play data. Player alignment is illustrative.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pb-browser">
+                    <details class="pb-filters" id="pb-filtersBox" open>
+                        <summary>Filters <span id="pb-fsum"></span></summary>
+                        <div class="pb-fbody">
+                            <div class="pb-fgroup">
+                                <label class="pb-flabel" for="pb-team">Team</label>
+                                <select class="pb-fsel" id="pb-team"></select>
+                            </div>
+                            <div class="pb-fgroup">
+                                <span class="pb-flabel" id="pb-sideLbl">Side of the ball</span>
+                                <div class="pb-seg" role="group" aria-labelledby="pb-sideLbl" id="pb-side">
+                                    <button type="button" data-v="off" aria-pressed="true">Offense</button>
+                                    <button type="button" data-v="def" aria-pressed="false">Defense</button>
+                                    <button type="button" data-v="all" aria-pressed="false">Both</button>
+                                </div>
+                            </div>
+                            <div class="pb-fgroup">
+                                <label class="pb-flabel" for="pb-game">Game</label>
+                                <select class="pb-fsel" id="pb-game"></select>
+                            </div>
+                            <div class="pb-fgroup"><span class="pb-flabel">Quarter</span><div class="pb-chips" id="pb-fq"></div></div>
+                            <div class="pb-fgroup">
+                                <label class="pb-flabel" for="pb-clock">Clock</label>
+                                <select class="pb-fsel" id="pb-clock">
+                                    <option value="any">Any time</option>
+                                    <option value="u2">Final 2:00 of a quarter</option>
+                                    <option value="u5">Final 5:00 of a quarter</option>
+                                    <option value="2min">Two-minute drill (Q2 &amp; Q4)</option>
+                                </select>
+                            </div>
+                            <div class="pb-fgroup"><span class="pb-flabel">Play type</span><div class="pb-chips" id="pb-fty"></div></div>
+                            <div class="pb-fgroup"><span class="pb-flabel">Down</span><div class="pb-chips" id="pb-fdn"></div></div>
+                            <div class="pb-fgroup"><span class="pb-flabel">Must include</span><div class="pb-chips" id="pb-ftag"></div></div>
+                            <div class="pb-fgroup">
+                                <label class="pb-flabel" for="pb-search">Player or keyword</label>
+                                <input class="pb-fsearch" id="pb-search" type="search" placeholder="e.g. Fano, deep left, sack">
+                            </div>
+                            <button class="pb-reset" id="pb-reset" type="button">Clear filters</button>
+                        </div>
+                    </details>
+                    <div class="pb-list">
+                        <div class="pb-listhead"><span id="pb-count">—</span><span class="pb-hint">↑ ↓ to step through plays · space to play</span></div>
+                        <div class="pb-rows" id="pb-rows" role="list"></div>
+                    </div>
+                </div>
+                <div class="pb-credit">
+                    <span>Play data from <a href="https://github.com/nflverse" target="_blank" rel="noopener">nflverse</a> (play-by-play and FTN charting), refreshed weekly. Not affiliated with the NFL.</span>
+                    <span>Reconstructions are drawn from play data, not game footage or player tracking.</span>
+                </div>
+            </div>
+
+            <!-- DRAW BOARD (original Playbook tool) -->
+            <div id="pb-draw" role="tabpanel" aria-labelledby="pb-tab-draw" hidden>
             <!-- Controls -->
             <div class="max-w-4xl mx-auto bg-zinc-800 rounded-t-lg p-4 border border-zinc-700 border-b-0">
                 <!-- Formation selects: side-by-side -->
@@ -820,6 +912,7 @@
                 <label class="block text-sm font-medium text-gray-400 mb-2" style="font-family:'Caveat',cursive;font-size:1.2rem;">Play Name / Notes</label>
                 <input type="text" id="play-name" placeholder="e.g., Steelers Mesh Concept vs Cover 3" class="w-full px-4 py-2 bg-zinc-900 border border-zinc-600 rounded text-white placeholder-zinc-500 focus:outline-none focus:border-blue-500">
             </div>
+            </div><!-- /#pb-draw -->
         </div>
     </section>
 
