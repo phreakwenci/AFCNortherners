@@ -39,6 +39,10 @@
 
   var root = document.getElementById('pb');
   if (!root) return;
+  // Broadcast mode: index.html?overlay=1#play=...  (&info=1 adds the play card, &bar=1 the playback bar,
+  // &autoplay=0 loads paused). The classes are set by a tiny inline script in <head> so nothing flashes.
+  var PARAMS = new URLSearchParams(location.search);
+  var OVERLAY = document.documentElement.classList.contains('pb-overlay');
   var $ = function(id){ return document.getElementById('pb-'+id); };
 
   // ---------- data ----------
@@ -219,11 +223,12 @@
     }
     // keep the current play if it is still in the list
     var keep = current && visible.filter(function(v){ return v.g.id===current.g.id && v.p.id===current.p.id; })[0];
-    if (keep){ markCurrent(keep); } else if (pendingPlay){
-      var hit = visible.filter(function(v){ return v.g.id===pendingPlay.g && v.p.id===pendingPlay.p; })[0];
-      pendingPlay = null;
-      if (hit) select(hit, false);
+    if (pendingPlay){
+      var pp = pendingPlay; pendingPlay = null;
+      var hit = visible.filter(function(v){ return v.g.id===pp.g && v.p.id===pp.p; })[0];
+      if (hit){ select(hit, pp.auto, false); return; }
     }
+    if (keep) markCurrent(keep);
   }
   function esc(s){ return String(s||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
 
@@ -839,6 +844,7 @@
     // one finger may scroll the page until the field is zoomed; then it pans the field
     cv.style.touchAction = (ink.on || view.zoom > 1.001) ? 'none' : 'pan-y';
     cv.style.cursor = ink.on ? 'crosshair' : (view.zoom > 1.001 ? 'grab' : '');
+    root.classList.toggle('pb-inking', !!ink.on);
     var ib = $('inkbtn'); if (ib) ib.setAttribute('aria-pressed', ink.on ? 'true' : 'false');
     var it = $('inktools'); if (it) it.hidden = !ink.on;
     var ub = $('inkundo'); if (ub) ub.disabled = !ink.items.length;
@@ -1073,7 +1079,7 @@
   // ---------- keyboard ----------
   // Only while focus is inside the play browser, so the homepage scrolls normally.
   document.addEventListener('keydown', function(e){
-    if (!root.contains(document.activeElement)) return;
+    if (!OVERLAY && !root.contains(document.activeElement)) return;
     var tag = (e.target.tagName||'').toLowerCase();
     if (tag==='input' || tag==='select' || tag==='textarea') return;
     if (e.key===' ' ){ e.preventDefault(); if (current) (anim.playing ? anim.stop() : anim.play()); }
@@ -1108,8 +1114,24 @@
     if (TEAM[h.t]) state.team = h.t;
     state.side = h.s; state.game = h.g;
     simKey = h.d;
-    pendingPlay = { g:h.g, p:h.p };
+    pendingPlay = { g:h.g, p:h.p, auto: OVERLAY && PARAMS.get('autoplay') !== '0' };
   }
+  // A new #play=... link typed or clicked while the page is open switches plays right away
+  // (before, only a full page load picked it up).
+  function applyHash(){
+    var h = hashPlay(); if (!h) return;
+    if (TEAM[h.t]) state.team = h.t;
+    state.side = h.s; state.game = h.g; simKey = h.d;
+    pendingPlay = { g:h.g, p:h.p, auto:true };
+    if (!started){ start(); }
+    else if (index){
+      buildTeamSelect(); buildGameSelect(); syncSeg(); $('def').value = simKey;
+      current = null;                       // force the list to re-resolve the play
+      refresh();
+    }
+    if (!OVERLAY && !root.hidden){ var st = root.querySelector('.pb-stage'); if (st) st.scrollIntoView({block:'start', behavior:'auto'}); }
+  }
+  window.addEventListener('hashchange', applyHash);
   function writeHash(){
     if (!current) return;
     try {   // some embedded/sandboxed frames refuse history changes; sharing is a nicety, never fatal
@@ -1175,12 +1197,13 @@
   }
 
   readHash();
+  if (OVERLAY){ var em = $('empty'); if (em) em.textContent = 'Waiting for a play link (…#play=game.play.TEAM.off)'; }
   if (narrow.matches) $('filtersBox').removeAttribute('open');
   sizeCanvas(); drawScene(null, 0); refreshZoomUI();
-  if (pendingPlay){
-    // shared play link: open straight to it
+  if (pendingPlay || OVERLAY){
+    // shared play link (or broadcast mode): load straight away
     start();
-    var sec = document.getElementById('playbook'); if (sec) sec.scrollIntoView();
+    if (!OVERLAY){ var sec = document.getElementById('playbook'); if (sec) sec.scrollIntoView(); }
   } else if ('IntersectionObserver' in window){
     var io = new IntersectionObserver(function(es){
       if (es.some(function(e){ return e.isIntersecting; })){ io.disconnect(); start(); }

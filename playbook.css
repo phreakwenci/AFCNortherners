@@ -124,3 +124,35 @@ details.pb-filters[open]>summary::after{content:'\2013'}
   .pb-meta{text-align:left}
   .pb-hint{display:none}
 }
+
+/* The homepage header is sticky; keep the section title clear of it when jumping to #playbook */
+#playbook{scroll-margin-top:96px}
+
+/* ---------- Broadcast mode: ?overlay=1 ----------
+   Only the field. Everything else is hidden; the page background is transparent so an OBS
+   browser source can sit over anything. &info=1 shows the play card, &bar=1 the playback bar.
+   Zoom/draw toolbars appear only while the mouse is over the field (or while drawing). */
+html.pb-overlay, html.pb-overlay body{background:transparent !important;margin:0;overflow:hidden}
+html.pb-overlay body > *:not(#playbook){display:none !important}
+html.pb-overlay #playbook{padding:0 !important;background:transparent !important;min-height:0}
+html.pb-overlay #playbook > div:first-child{display:none}
+html.pb-overlay #playbook .container{padding:0 !important;max-width:none !important;margin:0}
+html.pb-overlay #playbook .container > .text-center,
+html.pb-overlay .pb-tabs,
+html.pb-overlay #pb-draw,
+html.pb-overlay .pb-meta,
+html.pb-overlay .pb-browser,
+html.pb-overlay .pb-credit{display:none !important}
+html.pb-overlay #pb{max-width:none !important;margin:0 !important}
+html.pb-overlay .pb-stage{border:0;border-radius:0;background:transparent}
+/* the bar and card keep a solid dark panel so they stay readable over any background */
+html.pb-overlay .pb-transport, html.pb-overlay #pb-card{background:var(--pb-panel)}
+html.pb-overlay .pb-toboard{display:none !important}
+html.pb-overlay .pb-transport{display:none}
+html.pb-overlay.pb-bar .pb-transport{display:flex}
+html.pb-overlay #pb-card{display:none !important}
+html.pb-overlay.pb-info #pb-card:not([hidden]){display:grid !important}
+html.pb-overlay .pb-zoom, html.pb-overlay .pb-ink{opacity:0;transition:opacity .2s}
+html.pb-overlay .pb-canvas-wrap:hover .pb-zoom, html.pb-overlay .pb-canvas-wrap:hover .pb-ink,
+html.pb-overlay .pb-zoom:focus-within, html.pb-overlay .pb-ink:focus-within,
+html.pb-overlay #pb.pb-inking .pb-ink{opacity:1}
