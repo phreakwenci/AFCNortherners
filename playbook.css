@@ -126,7 +126,7 @@ details.pb-filters[open]>summary::after{content:'\2013'}
 }
 
 /* The homepage header is sticky; keep the section title clear of it when jumping to #playbook */
-#playbook{scroll-margin-top:96px}
+#playbook{scroll-margin-top:124px}   /* clears the taller two-row header on medium screens */
 
 /* ---------- Broadcast mode: ?overlay=1 ----------
    Only the field. Everything else is hidden; the page background is transparent so an OBS
