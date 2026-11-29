@@ -9,7 +9,7 @@
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
 
-  gtag('config', 'G-D45QW183ZD');
+  try{var q=new URLSearchParams(location.search);if(q.get('internal')==='1')localStorage.setItem('afc_internal','1');if(q.get('internal')==='0')localStorage.removeItem('afc_internal');}catch(e){}var afcInt=false;try{afcInt=localStorage.getItem('afc_internal')==='1'}catch(e){}gtag('config','G-D45QW183ZD',afcInt?{traffic_type:'internal'}:{});
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -295,7 +295,7 @@
 ═══════════════════════════════════════ -->
     <header class="sticky top-0 z-50 bg-black bg-opacity-90 border-b border-gray-800">
         <div class="container mx-auto px-4 py-3 flex justify-between items-center">
-            <div class="flex items-center space-x-2">
+            <div class="flex items-center space-x-2 min-w-0">
                 <img
                 src="https://raw.githubusercontent.com/phreakwenci/AFCNortherners/main/Assets/img/AFC%20NOTHERNERS%20YT%20LOGO%20(With%20Rob-Bengal).png"
                 alt="AFC Northerners Logo"
@@ -311,7 +311,7 @@
                         </div>
                     </div>
                 </div>
-                <h1 class="font-redzone text-lg md:text-xl bg-clip-text text-transparent"
+                <h1 class="font-redzone text-sm sm:text-lg md:text-xl bg-clip-text text-transparent py-1"
                     style="background-image: linear-gradient(to right, #FFB612 0%, #FFB612 20%, #FB4F14 40%, #FF3C00 60%, #241773 85%, #241773 100%);">
                     AFC NORTHERNERS</h1>
             </div>
@@ -319,14 +319,15 @@
                 <a href="https://www.youtube.com/@afcnorthernersshow" target="_blank"
                     class="nav-link text-white hover:text-yellow-400 transition">WATCH</a>
                 <a href="#live" class="nav-link text-white hover:text-yellow-400 transition">LIVE</a>
-                <a href="draft.html" class="nav-link text-yellow-400 hover:text-yellow-300 transition font-bold">DRAFT</a>
                 <a href="#playbook" class="nav-link text-white hover:text-yellow-400 transition">PLAYBOOK</a>
                 <a href="#newsletter" class="nav-link text-white hover:text-yellow-400 transition">COMMUNITY</a>
                 <a href="#hosts" class="nav-link text-white hover:text-yellow-400 transition">HOSTS</a>
                 <a href="#patreon" class="nav-link text-white hover:text-yellow-400 transition">PATREON</a>
+                <a href="season.html" class="nav-link text-white hover:text-yellow-400 transition text-sm" style="font-family:'Archivo Narrow',sans-serif;font-weight:700;">Season HQ</a>
+                <a href="draft.html" class="nav-link text-white hover:text-yellow-400 transition text-sm" style="font-family:'Archivo Narrow',sans-serif;font-weight:700;">Draft HQ</a>
                 <button onclick="openStandings()" class="nav-link text-white hover:text-yellow-400 transition cursor-pointer bg-transparent border-0 text-sm" style="font-family:'Archivo Narrow',sans-serif;">STANDINGS</button>
             </nav>
-            <div class="flex items-center space-x-4">
+            <div class="flex items-center space-x-4 flex-shrink-0">
                 <a href="https://www.patreon.com/c/afcnortherners" target="_blank"
                     class="hidden md:block text-white px-4 py-2 rounded-md text-sm font-bold transition shadow-[0_0_15px_rgba(255,66,77,0.4)] hover:shadow-[0_0_20px_rgba(255,66,77,0.6)]"
                     style="background:#FF424D;">
@@ -336,10 +337,58 @@
                     class="hidden md:block bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-md text-sm font-bold transition shadow-[0_0_15px_rgba(229,57,57,0.4)]">
                     <i class="fab fa-youtube mr-2"></i> SUBSCRIBE
                 </a>
-                <button class="md:hidden text-white"><i class="fas fa-bars text-xl"></i></button>
+                <button id="mobile-menu-btn" class="md:hidden text-white w-11 h-11 -mr-2 flex items-center justify-center"
+                    aria-label="Open menu" aria-controls="mobile-menu" aria-expanded="false" onclick="toggleMobileMenu()">
+                    <i class="fas fa-bars text-xl" id="mobile-menu-icon"></i></button>
             </div>
         </div>
+        <!-- Mobile menu (phones/tablets) -->
+        <nav id="mobile-menu" class="md:hidden hidden border-t border-zinc-800" style="background:rgba(9,9,11,.97);">
+            <div class="container mx-auto px-4 py-3 flex flex-col">
+                <a href="https://www.youtube.com/@afcnorthernersshow" target="_blank" class="mm-link">WATCH</a>
+                <a href="#live" class="mm-link">LIVE</a>
+                <a href="season.html" class="mm-link">SEASON HQ</a>
+                <a href="draft.html" class="mm-link">DRAFT HQ</a>
+                <a href="#playbook" class="mm-link" onclick="toggleMobileMenu(false)">PLAYBOOK</a>
+                <button type="button" class="mm-link text-left" onclick="toggleMobileMenu(false);openStandings()">STANDINGS</button>
+                <a href="#hosts" class="mm-link">HOSTS</a>
+                <a href="#newsletter" class="mm-link">COMMUNITY</a>
+                <a href="#patreon" class="mm-link">PATREON</a>
+                <div class="grid grid-cols-2 gap-3 pt-4 pb-2">
+                    <a href="https://www.patreon.com/c/afcnortherners" target="_blank" class="text-center text-white px-4 py-3 rounded-md text-sm font-bold" style="background:#FF424D;"><i class="fab fa-patreon mr-2"></i>JOIN</a>
+                    <a href="https://www.youtube.com/@afcnorthernersshow?sub_confirmation=1" target="_blank" class="text-center bg-red-600 text-white px-4 py-3 rounded-md text-sm font-bold"><i class="fab fa-youtube mr-2"></i>SUBSCRIBE</a>
+                </div>
+            </div>
+        </nav>
     </header>
+    <style>
+        .mm-link { display:block; color:#fff; padding:14px 4px; border-bottom:1px solid #27272a; font-family:'Anton',sans-serif; letter-spacing:1px; font-size:1.05rem; background:transparent; }
+        .mm-link:active, .mm-link:hover { color:#facc15; }
+    </style>
+    <script>
+        // Hero background = newest full episode, from data/hero.json (kept current by the GitHub Action).
+        (async function setHero() {
+            let v = {videoId: 'izfj0GMiV9s', start: 0, end: 0};   // fallback if the data file can't load
+            try { const r = await fetch('data/hero.json', {cache: 'no-cache'}); if (r.ok) { const j = await r.json(); if (j.videoId) v = j; } } catch (e) {}
+            const q = new URLSearchParams({autoplay: 1, mute: 1, loop: 1, playlist: v.videoId, controls: 0, rel: 0, modestbranding: 1, playsinline: 1});
+            if (v.start) q.set('start', v.start);
+            if (v.end && v.end > v.start) q.set('end', v.end);
+            document.getElementById('hero-video').src = 'https://www.youtube.com/embed/' + v.videoId + '?' + q.toString();
+        })();
+    </script>
+    <script>
+        function toggleMobileMenu(force) {
+            const menu = document.getElementById('mobile-menu');
+            const open = typeof force === 'boolean' ? force : menu.classList.contains('hidden');
+            menu.classList.toggle('hidden', !open);
+            document.getElementById('mobile-menu-btn').setAttribute('aria-expanded', String(open));
+            document.getElementById('mobile-menu-icon').className = 'fas ' + (open ? 'fa-times' : 'fa-bars') + ' text-xl';
+        }
+        document.addEventListener('click', e => {
+            if (e.target.closest('#mobile-menu a')) toggleMobileMenu(false);
+        });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') toggleMobileMenu(false); });
+    </script>
 
     <!-- ═══════════════════════════════════════
      STANDINGS MODAL
@@ -355,7 +404,8 @@
                     onerror="this.style.display='none';"
                 />
                     <div>
-                        <div class="anton-font text-2xl text-white tracking-widest">2025 NFL STANDINGS</div>
+                        <div class="anton-font text-2xl text-white tracking-widest" id="standings-title">NFL STANDINGS</div>
+                        <div class="text-xs text-gray-500" id="standings-updated"></div>
                         <div class="text-yellow-500 text-xs mt-1 tracking-widest">AFC NORTH TEAMS HIGHLIGHTED IN GOLD
                         </div>
                     </div>
@@ -379,8 +429,8 @@
         <div class="beer-stain bottom-1/4 right-1/4"></div>
         <!-- YouTube video background -->
         <div class="absolute inset-0 z-0">
-            <iframe id="hero-video" class="w-full h-full"
-                src="https://www.youtube.com/embed/izfj0GMiV9s?autoplay=1&mute=1&loop=1&playlist=izfj0GMiV9s&controls=0&rel=0&modestbranding=1"
+            <!-- src is set by the script below from data/hero.json (newest episode, updated automatically) -->
+            <iframe id="hero-video" class="w-full h-full" title="AFC Northerners latest episode"
                 frameborder="0"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowfullscreen></iframe>
@@ -1206,7 +1256,7 @@ frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media
                                 <i class="far fa-calendar-alt mr-2"></i><span>Every Tuesday</span>
                             </div>
                             <div class="flex items-center text-yellow-500">
-                                <i class="far fa-clock mr-2"></i><span>6:00 PM PST</span>
+                                <i class="far fa-clock mr-2"></i><span>6:30 PM PT</span>
                             </div>
                         </div>
                         <div class="grid grid-cols-4 gap-2 mb-8">
@@ -1527,7 +1577,8 @@ frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media
                         <li><a href="https://www.youtube.com/@afcnorthernersshow/shorts" target="_blank"
                                 class="text-gray-400 hover:text-white transition">Highlight Clips</a></li>
                         <li><a href="draft.html" class="text-gray-400 hover:text-yellow-400 transition">Draft HQ</a></li>
-                        <li><a href="draft-tracker.html" class="text-gray-400 hover:text-yellow-400 transition">Draft Results Board</a></li>
+                        <li><a href="archive/draft-2026/index-2026.html" class="text-gray-400 hover:text-yellow-400 transition">2026 Draft Archive</a></li>
+                        <li><a href="#playbook" class="text-gray-400 hover:text-yellow-400 transition">The Playbook</a></li>
                     </ul>
                 </div>
                 <div>
@@ -1584,10 +1635,10 @@ function updateCountdown() {
     const currentDay = pacificTemp.getDay();
     const currentHour = parts.hour;
     let daysUntil = (2 - currentDay + 7) % 7;
-    if (daysUntil === 0 && currentHour >= 18) daysUntil = 7;
+    if (daysUntil === 0 && (currentHour > 18 || (currentHour === 18 && parts.minute >= 30))) daysUntil = 7;
     const isDST = (parts.month > 3 && parts.month < 11) || (parts.month === 3 && parts.day > 13) || (parts.month === 11 && parts.day < 6);
     const offsetHours = isDST ? 7 : 8;
-    const targetUTC = Date.UTC(parts.year, parts.month - 1, parts.day + daysUntil, 18 + offsetHours, 0, 0);
+    const targetUTC = Date.UTC(parts.year, parts.month - 1, parts.day + daysUntil, 18 + offsetHours, 30, 0);
     const diff = targetUTC - now.getTime();
     const d = Math.floor(diff/86400000), h = Math.floor((diff%86400000)/3600000),
           m = Math.floor((diff%3600000)/60000), s = Math.floor((diff%60000)/1000);
@@ -1652,10 +1703,31 @@ const STANDINGS = [
 
 const AFC_NORTH = new Set(['PIT','BAL','CIN','CLE']);
 const TEAM_COLORS = {PIT:'#FFB612',BAL:'#9333ea',CIN:'#f97316',CLE:'#e85a2a',NE:'#4b5563',BUF:'#1d4ed8',MIA:'#0891b2',NYJ:'#166534',JAC:'#0e7490',HOU:'#7e22ce',IND:'#1e3a5f',TEN:'#3b82f6',DEN:'#ea580c',LAC:'#0284c7',KC:'#b91c1c',LV:'#6b7280',PHI:'#065f46',DAL:'#1e40af',WAS:'#991b1b',NYG:'#1e3a5f',CAR:'#0284c7',TB:'#b91c1c',ATL:'#dc2626',NO:'#d97706',SEA:'#065f46',LA:'#1e40af',SF:'#991b1b',ARI:'#b91c1c',CHI:'#1e3a5f',GB:'#166534',MIN:'#7e22ce',DET:'#0284c7'};
+['JAX:JAC','LAR:LA','WSH:WAS'].forEach(p=>{const [a,b]=p.split(':'); if(!TEAM_COLORS[a]) TEAM_COLORS[a]=TEAM_COLORS[b];});
 const DIV_ORDER = {AFC:['AFC North','AFC East','AFC South','AFC West'],NFC:['NFC North','NFC East','NFC South','NFC West']};
 let currentConf = 'AFC';
 
-function openStandings() { document.getElementById('standings-modal').classList.add('open'); renderStandings(currentConf); }
+// Live standings: data/standings.json is refreshed by a GitHub Action (scripts/fetch_nfl.py).
+// The hardcoded STANDINGS list above is only a fallback if that file can't load.
+let standingsLoaded = false;
+async function loadStandings() {
+    if (standingsLoaded) return;
+    try {
+        const r = await fetch('data/standings.json', {cache: 'no-cache'});
+        if (!r.ok) throw new Error(r.status);
+        const d = await r.json();
+        const code = c => ({z:'conference','*':'conference',y:'division',x:'wildcard',e:'eliminated'})[c] || '';
+        STANDINGS.length = 0;
+        d.teams.forEach(t => STANDINGS.push({team:t.team, abbr:t.abbr, conf:t.conf, div:t.div, w:t.w, l:t.l, t:t.t, pct:t.pct, clinched:code(t.clincher)}));
+        document.getElementById('standings-title').textContent = d.season + ' NFL STANDINGS';
+        document.getElementById('standings-updated').textContent = 'Updated ' + new Date(d.updated).toLocaleString([], {month:'short', day:'numeric', hour:'numeric', minute:'2-digit'});
+        standingsLoaded = true;
+    } catch (e) {
+        document.getElementById('standings-title').textContent = '2025 FINAL STANDINGS';
+        console.warn('Live standings unavailable, showing fallback', e);
+    }
+}
+async function openStandings() { document.getElementById('standings-modal').classList.add('open'); renderStandings(currentConf); await loadStandings(); renderStandings(currentConf); }
 function closeStandings() { document.getElementById('standings-modal').classList.remove('open'); }
 function closeStandingsIfOutside(e) { if (e.target===document.getElementById('standings-modal')) closeStandings(); }
 document.addEventListener('keydown', e => { if (e.key==='Escape') closeStandings(); });
@@ -1680,7 +1752,7 @@ function badge(c) {
 function renderStandings(conf) {
     const body = document.getElementById('standings-body');
     body.innerHTML = DIV_ORDER[conf].map(div => {
-        const teams = STANDINGS.filter(t=>t.conf===conf&&t.div===div).sort((a,b)=>b.w-a.w);
+        const teams = STANDINGS.filter(t=>t.conf===conf&&t.div===div).sort((a,b)=>b.pct-a.pct||b.w-a.w);
         const isNorth = div==='AFC North';
         return `
         <div class="division-block">
@@ -1691,7 +1763,7 @@ function renderStandings(conf) {
                 <span class="team-color-dot" style="background:${TEAM_COLORS[t.abbr]||'#888'}"></span>
                 <span class="text-white text-sm truncate">${t.team}${badge(t.clinched)}</span>
                 <span class="text-green-400 text-xs text-center font-bold">${t.w}</span>
-                <span class="text-red-400 text-xs text-center font-bold">${t.l}</span>
+                <span class="text-red-400 text-xs text-center font-bold">${t.l}${t.t?'-'+t.t:''}</span>
                 <span class="text-gray-400 text-xs text-center">${t.pct.toFixed(3).slice(1)}</span>
             </div>`).join('')}
         </div>`;
@@ -2616,7 +2688,9 @@ async function submitContact() {
 const N8N_WEBHOOK = 'https://afcnortherners.app.n8n.cloud/webhook/airtable-records';
 
 let HOT_TAKES = [];
-const htVoted = {};
+// Remember this browser's votes so a refresh can't vote twice (best effort; private windows can still re-vote)
+const htVoted = (() => { try { return JSON.parse(localStorage.getItem('an-ht-voted') || '{}'); } catch (e) { return {}; } })();
+function saveHtVoted() { try { localStorage.setItem('an-ht-voted', JSON.stringify(htVoted)); } catch (e) {} }
 
 async function fetchHotTakes() {
     try {
@@ -2679,6 +2753,7 @@ function renderHotTakes() {
 async function htVote(id, vote) {
     if (htVoted[id]) return;
     htVoted[id] = vote;
+    saveHtVoted();
     const take = HOT_TAKES.find(t => t.id === id);
     if (!take) return;
     take[vote === 'yes' ? 'yes' : 'no']++;

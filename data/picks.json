@@ -1,0 +1,439 @@
+{
+ "season": 2026,
+ "updated": "2026-11-27T17:39:51+00:00",
+ "note": "Maintained by the weekly picks jobs from the Notion 'Weekly Picks' database. One entry per AFC North game; picks are team abbreviations, scores optional. 'unconfirmed' lists hosts whose on-air pick attribution hasn't been confirmed yet.",
+ "hosts": [
+  {
+   "name": "Dave",
+   "team": "CLE"
+  },
+  {
+   "name": "Chris",
+   "team": "PIT"
+  },
+  {
+   "name": "Gabe",
+   "team": "PIT"
+  },
+  {
+   "name": "Rob",
+   "team": "CIN"
+  },
+  {
+   "name": "Jan",
+   "team": "BAL"
+  },
+  {
+   "name": "Justen",
+   "team": "BAL"
+  }
+ ],
+ "games": [
+  {
+   "week": 10,
+   "away": "LAC",
+   "home": "BAL",
+   "picks": {
+    "Rob": "BAL",
+    "Chris": "LAC",
+    "Jan": "LAC"
+   },
+   "scores": {
+    "Rob": "14-10",
+    "Chris": "17-10",
+    "Jan": "23-21"
+   }
+  },
+  {
+   "week": 10,
+   "away": "PIT",
+   "home": "CIN",
+   "picks": {
+    "Jan": "CIN",
+    "Rob": "CIN",
+    "Chris": "PIT"
+   },
+   "scores": {
+    "Jan": "30-27"
+   }
+  },
+  {
+   "week": 10,
+   "away": "HOU",
+   "home": "CLE",
+   "picks": {
+    "Jan": "CLE",
+    "Rob": "HOU",
+    "Chris": "HOU"
+   },
+   "scores": {
+    "Jan": "26-13",
+    "Rob": "21-16",
+    "Chris": "29-24"
+   }
+  },
+  {
+   "week": 9,
+   "away": "CIN",
+   "home": "ATL",
+   "picks": {
+    "Rob": "CIN"
+   },
+   "scores": {
+    "Rob": "34-27"
+   }
+  },
+  {
+   "week": 9,
+   "away": "JAX",
+   "home": "BAL",
+   "picks": {
+    "Jan": "JAX"
+   },
+   "scores": {
+    "Jan": "34-10"
+   }
+  },
+  {
+   "week": 8,
+   "away": "CLE",
+   "home": "PIT",
+   "picks": {
+    "Jan": "CLE",
+    "Rob": "PIT"
+   },
+   "scores": {
+    "Jan": "31-13",
+    "Rob": "16-13"
+   }
+  },
+  {
+   "week": 7,
+   "away": "CIN",
+   "home": "BAL",
+   "picks": {
+    "Jan": "BAL",
+    "Rob": "CIN"
+   },
+   "scores": {
+    "Jan": "27-20",
+    "Rob": "41-38"
+   },
+   "unconfirmed": [
+    "Rob"
+   ]
+  },
+  {
+   "week": 7,
+   "away": "PIT",
+   "home": "NO",
+   "picks": {
+    "Chris": "PIT",
+    "Rob": "PIT"
+   },
+   "scores": {
+    "Chris": "31-27",
+    "Rob": "24-21"
+   }
+  },
+  {
+   "week": 6,
+   "away": "BAL",
+   "home": "CLE",
+   "picks": {
+    "Jan": "BAL",
+    "Rob": "BAL"
+   },
+   "scores": {
+    "Jan": "27-17"
+   },
+   "unconfirmed": [
+    "Jan",
+    "Rob"
+   ]
+  },
+  {
+   "week": 6,
+   "away": "PIT",
+   "home": "TB",
+   "picks": {
+    "Rob": "PIT",
+    "Chris": "PIT"
+   },
+   "scores": {
+    "Rob": "24-14",
+    "Chris": "37-13"
+   },
+   "unconfirmed": [
+    "Chris"
+   ]
+  },
+  {
+   "week": 5,
+   "away": "IND",
+   "home": "PIT",
+   "picks": {
+    "Jan": "PIT"
+   },
+   "scores": {},
+   "unconfirmed": [
+    "Jan"
+   ]
+  },
+  {
+   "week": 4,
+   "away": "TEN",
+   "home": "BAL",
+   "picks": {
+    "Jan": "BAL"
+   },
+   "scores": {
+    "Jan": "31-13"
+   }
+  },
+  {
+   "week": 4,
+   "away": "JAX",
+   "home": "CIN",
+   "picks": {
+    "Rob": "CIN"
+   },
+   "scores": {
+    "Rob": "27-24"
+   }
+  },
+  {
+   "week": 4,
+   "away": "PIT",
+   "home": "CLE",
+   "picks": {
+    "Chris": "PIT"
+   },
+   "scores": {
+    "Chris": "27-13"
+   }
+  },
+  {
+   "week": 3,
+   "away": "CAR",
+   "home": "CLE",
+   "picks": {
+    "Rob": "CAR",
+    "Jan": "CLE"
+   },
+   "scores": {
+    "Rob": "30-17",
+    "Jan": "24-20"
+   },
+   "unconfirmed": [
+    "Jan"
+   ]
+  },
+  {
+   "week": 3,
+   "away": "BAL",
+   "home": "DAL",
+   "picks": {
+    "Rob": "DAL"
+   },
+   "scores": {
+    "Rob": "34-33"
+   }
+  },
+  {
+   "week": 3,
+   "away": "CIN",
+   "home": "PIT",
+   "picks": {
+    "Rob": "CIN"
+   },
+   "scores": {
+    "Rob": "27-10"
+   }
+  },
+  {
+   "week": 2,
+   "away": "NO",
+   "home": "BAL",
+   "picks": {
+    "Rob": "BAL",
+    "Jan": "BAL"
+   },
+   "scores": {
+    "Rob": "27-13",
+    "Jan": "27-17"
+   },
+   "unconfirmed": [
+    "Jan"
+   ]
+  },
+  {
+   "week": 2,
+   "away": "CIN",
+   "home": "HOU",
+   "picks": {
+    "Rob": "CIN"
+   },
+   "scores": {
+    "Rob": "13-9"
+   },
+   "unconfirmed": [
+    "Rob"
+   ]
+  },
+  {
+   "week": 2,
+   "away": "PIT",
+   "home": "NE",
+   "picks": {
+    "Jan": "NE",
+    "Rob": "PIT"
+   },
+   "scores": {
+    "Jan": "21-6"
+   },
+   "unconfirmed": [
+    "Jan",
+    "Rob"
+   ]
+  },
+  {
+   "week": 2,
+   "away": "CLE",
+   "home": "TB",
+   "picks": {
+    "Rob": "TB",
+    "Jan": "TB"
+   },
+   "scores": {
+    "Rob": "24-7",
+    "Jan": "24-13"
+   },
+   "unconfirmed": [
+    "Jan"
+   ]
+  },
+  {
+   "week": 11,
+   "away": "BAL",
+   "home": "CAR",
+   "picks": {
+    "Rob": "CAR",
+    "Jan": "CAR"
+   },
+   "scores": {
+    "Rob": "26-17",
+    "Jan": "28-13"
+   },
+   "unconfirmed": [
+    "Jan"
+   ]
+  },
+  {
+   "week": 11,
+   "away": "PIT",
+   "home": "PHI",
+   "picks": {
+    "Rob": "PIT",
+    "Jan": "PIT",
+    "Chris": "PIT"
+   },
+   "scores": {
+    "Rob": "30-14",
+    "Jan": "24-10",
+    "Chris": "25-17"
+   },
+   "unconfirmed": [
+    "Jan",
+    "Chris"
+   ]
+  },
+  {
+   "week": 11,
+   "away": "CIN",
+   "home": "WSH",
+   "picks": {
+    "Rob": "CIN",
+    "Jan": "CIN"
+   },
+   "scores": {
+    "Rob": "27-20",
+    "Jan": "34-17"
+   },
+   "unconfirmed": [
+    "Jan"
+   ]
+  },
+  {
+   "week": 12,
+   "away": "DEN",
+   "home": "PIT",
+   "picks": {
+    "Rob": "PIT",
+    "Jan": "DEN",
+    "Chris": "TIE"
+   },
+   "scores": {
+    "Rob": "17-13",
+    "Jan": "24-13",
+    "Chris": "25-25"
+   },
+   "unconfirmed": [
+    "Rob",
+    "Jan",
+    "Chris"
+   ]
+  },
+  {
+   "week": 12,
+   "away": "NO",
+   "home": "CIN",
+   "picks": {
+    "Rob": "CIN",
+    "Chris": "CIN",
+    "Jan": "CIN"
+   },
+   "scores": {
+    "Rob": "33-20",
+    "Chris": "35-20",
+    "Jan": "31-20"
+   },
+   "unconfirmed": [
+    "Rob",
+    "Chris",
+    "Jan"
+   ]
+  },
+  {
+   "week": 12,
+   "away": "BAL",
+   "home": "HOU",
+   "picks": {
+    "Jan": "HOU",
+    "Chris": "HOU"
+   },
+   "scores": {
+    "Jan": "27-17",
+    "Chris": "27-13"
+   },
+   "unconfirmed": [
+    "Jan",
+    "Chris"
+   ]
+  },
+  {
+   "week": 12,
+   "away": "LV",
+   "home": "CLE",
+   "picks": {
+    "Chris": "CLE"
+   },
+   "scores": {
+    "Chris": "29-17"
+   },
+   "unconfirmed": [
+    "Chris"
+   ]
+  }
+ ]
+}
