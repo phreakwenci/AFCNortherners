@@ -20,6 +20,12 @@
         href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Narrow:wght@400;700&family=Caveat:wght@400;700&family=Kalam:wght@400;700&display=swap"
         rel="stylesheet">
     <style>
+        /* ── Layout safety net (applies even if the Tailwind CDN fails to load) ──
+           Stops large images/canvases from widening the page on phones. */
+        html, body { margin: 0; overflow-x: clip; }
+        img, video, canvas, iframe, svg { max-width: 100%; }
+        img, video { height: auto; }
+
         /* ── Custom Fonts from GitHub ── */
         @font-face {
             font-family: 'NFLRedZone';
