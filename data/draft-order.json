@@ -1,6 +1,6 @@
 {
  "draftYear": 2027,
- "updated": "2026-11-29T21:18:43+00:00",
+ "updated": "2026-11-29T22:57:29+00:00",
  "projected": true,
  "note": "If the season ended today. Tiebreakers approximate.",
  "order": [
@@ -13,15 +13,15 @@
   },
   {
    "pick": 2,
-   "abbr": "LAC",
-   "team": "Los Angeles Chargers",
-   "record": "1-9",
+   "abbr": "MIA",
+   "team": "Miami Dolphins",
+   "record": "1-10",
    "afcNorth": false
   },
   {
    "pick": 3,
-   "abbr": "MIA",
-   "team": "Miami Dolphins",
+   "abbr": "LAC",
+   "team": "Los Angeles Chargers",
    "record": "1-9",
    "afcNorth": false
   },
@@ -48,38 +48,38 @@
   },
   {
    "pick": 7,
-   "abbr": "NYJ",
-   "team": "New York Jets",
-   "record": "3-8",
-   "afcNorth": false
-  },
-  {
-   "pick": 8,
    "abbr": "NO",
    "team": "New Orleans Saints",
    "record": "3-8",
    "afcNorth": false
   },
   {
-   "pick": 9,
+   "pick": 8,
    "abbr": "TB",
    "team": "Tampa Bay Buccaneers",
    "record": "3-7",
    "afcNorth": false
   },
   {
+   "pick": 9,
+   "abbr": "BAL",
+   "team": "Baltimore Ravens",
+   "record": "4-8",
+   "afcNorth": true
+  },
+  {
    "pick": 10,
-   "abbr": "PHI",
-   "team": "Philadelphia Eagles",
-   "record": "4-7",
+   "abbr": "NYJ",
+   "team": "New York Jets",
+   "record": "4-8",
    "afcNorth": false
   },
   {
    "pick": 11,
-   "abbr": "BAL",
-   "team": "Baltimore Ravens",
+   "abbr": "PHI",
+   "team": "Philadelphia Eagles",
    "record": "4-7",
-   "afcNorth": true
+   "afcNorth": false
   },
   {
    "pick": 12,
@@ -90,23 +90,23 @@
   },
   {
    "pick": 13,
-   "abbr": "HOU",
-   "team": "Houston Texans",
-   "record": "4-6",
-   "afcNorth": false
-  },
-  {
-   "pick": 14,
    "abbr": "DAL",
    "team": "Dallas Cowboys",
    "record": "5-7",
    "afcNorth": false
   },
   {
-   "pick": 15,
+   "pick": 14,
    "abbr": "WSH",
    "team": "Washington Commanders",
    "record": "4-5-1",
+   "afcNorth": false
+  },
+  {
+   "pick": 15,
+   "abbr": "HOU",
+   "team": "Houston Texans",
+   "record": "5-6",
    "afcNorth": false
   },
   {
