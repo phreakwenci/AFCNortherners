@@ -113,7 +113,7 @@
     index.teams.filter(function(t){return AFC_NORTH.indexOf(t)<0;})
       .sort(function(a,b){return teamName(a).localeCompare(teamName(b));})
       .forEach(function(t){ g2.appendChild(new Option(teamName(t)+' ('+t+')', t)); });
-    sel.appendChild(g1); sel.appendChild(g2);
+    sel.appendChild(g1); if (g2.children.length) sel.appendChild(g2);
     sel.value = state.team;
   }
   function teamGames(){
@@ -895,8 +895,10 @@
   }
   function writeHash(){
     if (!current) return;
-    history.replaceState(null, '', location.pathname + location.search +
-      '#play=' + current.g.id + '.' + current.p.id + '.' + state.team + '.' + state.side + (simKey ? '.'+simKey : ''));
+    try {   // some embedded/sandboxed frames refuse history changes; sharing is a nicety, never fatal
+      history.replaceState(null, '', location.pathname + location.search +
+        '#play=' + current.g.id + '.' + current.p.id + '.' + state.team + '.' + state.side + (simKey ? '.'+simKey : ''));
+    } catch (e) {}
   }
 
   // ---------- wiring ----------
