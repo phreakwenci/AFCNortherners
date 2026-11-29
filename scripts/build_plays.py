@@ -34,7 +34,7 @@ PBP_REQUIRED = [
     "run_location", "run_gap", "yards_gained", "complete_pass", "interception",
     "fumble_lost", "touchdown", "first_down", "epa", "shotgun", "no_huddle",
     "passer_player_name", "receiver_player_name", "rusher_player_name", "desc",
-    "total_home_score", "total_away_score", "play_deleted",
+    "home_score", "away_score", "play_deleted",
 ]
 
 
@@ -130,8 +130,12 @@ def build(season, pbp_path, ftn_path, out_root):
             "home": row["home_team"], "away": row["away_team"],
             "homeScore": 0, "awayScore": 0, "plays": [],
         })
-        g["homeScore"] = max(g["homeScore"], num(row["total_home_score"], int) or 0)
-        g["awayScore"] = max(g["awayScore"], num(row["total_away_score"], int) or 0)
+        # FINAL score, as published per game. (Do not rebuild it from play-level running
+        # totals: those lag the last scoring play, and we only keep run/pass plays, so the
+        # final FG/XP never shows up and games read wrong, even as ties.)
+        hs, as_ = num(row["home_score"], int), num(row["away_score"], int)
+        if hs is not None and as_ is not None:
+            g["homeScore"], g["awayScore"] = hs, as_
 
         f = ftn.get((gid, row["play_id"]), {})
         qbl = f.get("qb_location") if f.get("qb_location") in ("S", "U", "P") else None
