@@ -44,6 +44,7 @@
 #pb input[type=range]{flex:1;min-width:120px;accent-color:var(--pb-accent)}
 .pb-tsel{background:var(--pb-panel-2);border:1px solid var(--pb-line);border-radius:8px;padding:6px 8px;font-family:var(--pb-mono);font-size:.8rem}
 .pb-deflabel{font-family:var(--pb-mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--pb-faint)}
+.pb-toboard{border-color:#38bdf8;margin-left:auto}
 .pb-defsel{border-color:#38bdf8}
 .pb-defsel:disabled{opacity:.45;border-color:var(--pb-line);cursor:not-allowed}
 

@@ -280,6 +280,7 @@
   }
   function renderSim(scene){
     var p = current.p, avail = simAvailable(p), dsel = $('def'), badge = $('badge'), box = $('sim');
+    var tb = $('toboard'); if (tb) tb.hidden = !window.PlaybookBoard;
     dsel.disabled = !avail;
     dsel.title = avail ? 'Swap in a different defense' : 'The sandbox works on runs and targeted passes';
     dsel.value = simKey;
@@ -308,6 +309,21 @@
     writeHash();
   }
   $('def').onchange = function(){ setDefense(this.value); };
+
+  // ---------- hand-off to the Draw board ----------
+  function boardLabel(){
+    var p = current.p, hl = headline(p);
+    var who = p.rec ? (p.qb ? p.qb+' to '+p.rec : p.rec) : (hl.who || '');
+    return (p.off+' '+hl.text.toLowerCase()+(who?' - '+who:'')+' ('+qLabel(p.q)+' '+p.t+', '+(p.dn?ord(p.dn)+' & '+p.tg:'')+')'+
+            (simKey && PRESETS[simKey] && anim.scene && anim.scene.sim ? ' vs '+PRESETS[simKey].name : '')).replace(/\s+\)/g,')');
+  }
+  $('toboard').onclick = function(){
+    if (!current || !anim.scene || !window.PlaybookBoard) return;
+    showTab(false);                                   // the board must be visible so it can measure itself
+    window.PlaybookBoard.load(anim.scene.diagram);
+    var nm = document.getElementById('play-name'); if (nm) nm.value = boardLabel();
+    var sec = document.getElementById('pb-draw'); if (sec) sec.scrollIntoView({block:'start', behavior: reduceMotion ? 'auto' : 'smooth'});
+  };
 
   // ---------- defense sandbox presets (SIMULATION) ----------
   // Rules-based what-ifs, not predictions. Landmarks are yards past the line of
@@ -542,7 +558,34 @@
     var fdx = p.tg ? Math.min(110, los + p.tg) : null;
     var zones = roles.filter(function(r){ return r.kind==='zone'; }).map(function(r){ return {x:r.lm[0], y:r.lm[1], r:r.label==='deep'?7:4.5}; });
     return { p:p, los:los, fd:fdx, actors:actors, ball:ball, events:events, dur:end, off:p.off, def:p.def,
-             sim: S ? simInfo : null, simKey: S ? simKey : '', zones: zones };
+             sim: S ? simInfo : null, simKey: S ? simKey : '', zones: zones,
+             diagram: boardDiagram() };
+
+    // Pre-snap alignment + the ball's path (plus the target's route), in the draw board's
+    // 0..1 coordinates: offense faces up, LOS at 0.5, left sideline = offense's left.
+    // Depth eases off downfield so deep plays still fit.
+    function boardDiagram(){
+      function bx(y){ return Math.max(0.03, Math.min(0.97, y / W)); }
+      function by(x){                       // behind the LOS 1:1-ish; downfield eases off so a 46-yd bomb still fits
+        var d = x - los;
+        var f = d < 0 ? d * 0.025 : 0.46 * (1 - Math.exp(-d / 18));
+        return Math.max(0.04, Math.min(0.96, 0.5 - f));
+      }
+      var arrows = [], pts = [], last = null;
+      ball.forEach(function(b){
+        if (b[0] < T0 + 0.35) return;
+        if (last && Math.hypot(b[1]-last[0], b[2]-last[1]) < 1.5) return;
+        pts.push([b[1], b[2]]); last = [b[1], b[2]];
+      });
+      for (var k = 1; k < pts.length; k++) arrows.push([bx(pts[k-1][1]), by(pts[k-1][0]), bx(pts[k][1]), by(pts[k][0])]);
+      if (p.ty==='pass' && p.pl && typeof target !== 'undefined' && target && typeof cx !== 'undefined')
+        arrows.push([bx(target.kf[0][2]), by(target.kf[0][1]), bx(cy), by(cx)]);
+      return {
+        players: actors.map(function(a){ return { side: a.side==='off' ? 'offense' : 'defense', x: bx(a.kf[0][2]), y: by(a.kf[0][1]) }; }),
+        arrows: arrows,
+        zones: zones.map(function(z){ return { x: bx(z.y), y: by(z.x), r: z.r / W }; })
+      };
+    }
 
     // ---- SIMULATION helpers (only used when a preset is chosen) ----
     function alignSim(S){

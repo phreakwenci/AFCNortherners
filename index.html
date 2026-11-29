@@ -784,6 +784,7 @@
                                 <option value="c4">Cover 4 quarters</option>
                             </optgroup>
                         </select>
+                        <button class="pb-tbtn pb-toboard" id="pb-toboard" type="button" title="Open this play on the Draw board to edit it" hidden>✎ Edit on Draw board</button>
                     </div>
                     <div class="pb-card" id="pb-card" hidden>
                         <div class="pb-situation" id="pb-situation"></div>
@@ -2054,6 +2055,15 @@ document.addEventListener('DOMContentLoaded',()=>{ loadNews(); setInterval(loadN
         redraw();
     });
 
+    // Hand-off from the "Real plays" tab (additive; the tool works exactly as before without it).
+    // spec uses 0..1 board coordinates: {players:[{side,x,y}], arrows:[[x1,y1,x2,y2]], zones:[{x,y,r}]}
+    window.PlaybookBoard={load(spec){
+        resizeCanvas(); const {w,h}=gsize(); pushHistory(); elements=[];
+        (spec.players||[]).forEach(p=>elements.push({type:'circle',x:p.x*w,y:p.y*h,color:p.side==='offense'?OC:DC,side:p.side}));
+        (spec.zones||[]).forEach(z=>elements.push({type:'zone',x:z.x*w,y:z.y*h,radius:z.r*w}));
+        (spec.arrows||[]).forEach(a=>elements.push({type:'arrow',x1:a[0]*w,y1:a[1]*h,x2:a[2]*w,y2:a[3]*h,color:AC}));
+        redraw();
+    }};
     setTimeout(()=>resizeCanvas(),100);
     let rt; window.addEventListener('resize',()=>{ clearTimeout(rt); rt=setTimeout(()=>{ const s=JSON.parse(JSON.stringify(elements)); resizeCanvas(); elements=s; redraw(); },250); });
 })();
