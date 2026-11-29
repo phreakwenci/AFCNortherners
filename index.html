@@ -755,6 +755,14 @@
                     <div class="pb-canvas-wrap">
                         <canvas id="pb-field" width="1180" height="524" role="img" aria-label="Field diagram of the selected play"></canvas>
                         <div class="pb-badge" id="pb-badge">RECONSTRUCTION</div>
+                        <div class="pb-zoom" role="group" aria-label="Zoom the field">
+                            <button type="button" id="pb-zout" title="Zoom out ( - )" aria-label="Zoom out">−</button>
+                            <span class="pb-zlvl" id="pb-zlvl" aria-live="polite">1×</span>
+                            <button type="button" id="pb-zin" title="Zoom in ( + )" aria-label="Zoom in">+</button>
+                            <button type="button" id="pb-zframe" title="Zoom to the action">Frame</button>
+                            <button type="button" id="pb-zfollow" aria-pressed="false" title="Keep the ball centered while zoomed">Follow</button>
+                            <button type="button" id="pb-zfit" title="Whole field ( 0 )">Fit</button>
+                        </div>
                         <div class="pb-empty" id="pb-empty">Pick a play from the list below.</div>
                     </div>
                     <div class="pb-transport">
@@ -789,6 +797,7 @@
                             <span><span class="pb-sw" style="background:#facc15;border-radius:2px"></span>First-down line</span>
                             <span><span class="pb-sw" style="background:#3b82f6;border-radius:2px"></span>Line of scrimmage</span>
                             <span>Ball path, direction, depth and result come from the play data. Player alignment is illustrative.</span>
+                            <span class="pb-hint">Zoom: buttons, Ctrl/⌘ + scroll, pinch, or double-click. Drag to pan.</span>
                         </div>
                     </div>
                 </div>

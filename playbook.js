@@ -744,7 +744,8 @@
 
   // ---------- drawing ----------
   var cv = $('field'), ctx = cv.getContext('2d');
-  var view = {x0:0, yards:120};
+  var view = {x0:0, y0:0, zoom:1, follow:false, yards:120, base:1};
+  var MAXZOOM = 6;
   function sizeCanvas(){
     var w = cv.parentNode.clientWidth || 800, dpr = window.devicePixelRatio || 1;
     view.yards = w < 700 ? 60 : 120;
@@ -752,17 +753,64 @@
     cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr);
     cv.style.height = h+'px';
     ctx.setTransform(dpr,0,0,dpr,0,0);
-    view.px = w / view.yards; view.w = w; view.h = h;
+    view.base = w / view.yards; view.px = view.base * view.zoom; view.w = w; view.h = h;
+    clampView();
+  }
+  function clampView(){
+    var vw = view.yards/view.zoom, vh = W/view.zoom;
+    view.x0 = Math.max(0, Math.min(120 - vw, view.x0));
+    view.y0 = Math.max(0, Math.min(W - vh, view.y0));
+  }
+  function refreshZoomUI(){
+    var z = $('zlvl'); if (z) z.textContent = view.zoom.toFixed(1).replace('.0','') + '×';
+    var f = $('zfollow'); if (f) f.setAttribute('aria-pressed', view.follow ? 'true':'false');
+    var zo = $('zout'), zi = $('zin'); if (zo) zo.disabled = view.zoom <= 1.001; if (zi) zi.disabled = view.zoom >= MAXZOOM - 0.001;
+    // one finger may scroll the page until the field is zoomed; then it pans the field
+    cv.style.touchAction = view.zoom > 1.001 ? 'none' : 'pan-y';
+    cv.style.cursor = view.zoom > 1.001 ? 'grab' : '';
+  }
+  function redraw(){ refreshZoomUI(); anim.draw(); }
+  function setZoom(z, ax, ay){
+    z = Math.max(1, Math.min(MAXZOOM, z));
+    if (ax == null){ ax = view.w/2; ay = view.h/2; }
+    var wx = ax/view.px + view.x0, wy = ay/view.px + view.y0;
+    view.zoom = z; view.px = view.base * z;
+    view.x0 = wx - ax/view.px; view.y0 = wy - ay/view.px;
+    if (z <= 1.001) { view.zoom = 1; view.px = view.base; view.follow = false; if (view.yards >= 120) view.x0 = 0; view.y0 = 0; }
+    clampView(); redraw();
+  }
+  function fitView(scene){
+    view.zoom = 1; view.px = view.base; view.y0 = 0; view.follow = false;
+    if (view.yards >= 120 || !scene){ view.x0 = 0; }
+    else {
+      var xs = [scene.los-14]; scene.ball.forEach(function(b){ xs.push(b[1]); });
+      var lo = Math.min.apply(null, xs), hi = Math.max.apply(null, xs) + 6;
+      view.x0 = Math.max(0, Math.min(120 - view.yards, (lo+hi)/2 - view.yards/2));
+    }
+    refreshZoomUI();
+  }
+  // Zoom to where the action happens: line of scrimmage, the ball's whole path, the first-down line.
+  function frameView(scene, force){
+    if (!scene) return fitView(null);
+    var xs = [scene.los - 7], ys = [], i;
+    scene.ball.forEach(function(b){ xs.push(b[1]); ys.push(b[2]); });
+    var x0 = Math.min.apply(null, xs) - 4, x1 = Math.max.apply(null, xs) + 6;
+    var y0 = Math.min.apply(null, ys) - 9, y1 = Math.max.apply(null, ys) + 9;
+    var z = Math.min(view.yards/(x1-x0), W/(y1-y0), MAXZOOM);
+    if (z < 1.35){                                      // long play: auto-framing shows the whole field,
+      if (!force) return fitView(scene);               // but an explicit Frame press must always zoom in
+      z = 1.6;
+    }
+    view.zoom = z; view.px = view.base * z; view.follow = false;
+    view.x0 = (x0+x1)/2 - view.yards/z/2; view.y0 = (y0+y1)/2 - W/z/2;
+    clampView(); refreshZoomUI();
   }
   function camera(scene){
-    if (view.yards >= 120 || !scene){ view.x0 = 0; return; }
-    var xs = [scene.los-14]; scene.ball.forEach(function(b){ xs.push(b[1]); });
-    var lo = Math.min.apply(null, xs), hi = Math.max.apply(null, xs) + 6;
-    var mid = (lo+hi)/2;
-    view.x0 = Math.max(0, Math.min(120 - view.yards, mid - view.yards/2));
+    if (!scene){ view.x0 = 0; view.y0 = 0; return; }
+    if (view.zoom > 1.001) frameView(scene); else fitView(scene);
   }
   function X(x){ return (x - view.x0) * view.px; }
-  function Y(y){ return y * view.px; }
+  function Y(y){ return (y - view.y0) * view.px; }
 
   function drawField(scene){
     var c = ctx, px = view.px;
@@ -772,7 +820,7 @@
     c.fillStyle = scene ? shade(teamColor(scene.off), -0.35) : '#164e2b'; c.fillRect(X(0),0,10*px,view.h);
     c.fillStyle = scene ? shade(teamColor(scene.def), -0.35) : '#164e2b'; c.fillRect(X(110),0,10*px,view.h);
     if (scene){
-      c.save(); c.fillStyle='rgba(255,255,255,.55)'; c.font = '700 '+Math.max(12,px*3.2)+'px Anton, Impact, sans-serif'; c.textAlign='center'; c.textBaseline='middle';
+      c.save(); c.fillStyle='rgba(255,255,255,.55)'; c.font = '700 '+Math.min(46,Math.max(12,px*3.2))+'px Anton, Impact, sans-serif'; c.textAlign='center'; c.textBaseline='middle';
       [[5,scene.off],[115,scene.def]].forEach(function(z){ c.save(); c.translate(X(z[0]), view.h/2); c.rotate(z[0]<60?-Math.PI/2:Math.PI/2); c.fillText(z[1],0,0); c.restore(); });
       c.restore();
     }
@@ -781,7 +829,7 @@
     c.strokeStyle='rgba(255,255,255,.4)';
     for (yd=11; yd<110; yd++){ if (yd%5===0) continue; [1, HASH.L, HASH.R, W-1].forEach(function(hy){
       c.beginPath(); c.moveTo(X(yd)+.5, Y(hy)-px*0.35); c.lineTo(X(yd)+.5, Y(hy)+px*0.35); c.stroke(); }); }
-    c.fillStyle='rgba(255,255,255,.6)'; c.font='700 '+Math.max(10,px*1.9)+'px "Roboto Mono", monospace'; c.textAlign='center'; c.textBaseline='middle';
+    c.fillStyle='rgba(255,255,255,.6)'; c.font='700 '+Math.min(34,Math.max(10,px*1.9))+'px "Roboto Mono", monospace'; c.textAlign='center'; c.textBaseline='middle';
     for (yd=20; yd<=100; yd+=10){ var n = yd<=60 ? yd-10 : 110-yd; c.fillText(String(n), X(yd), Y(8)); c.fillText(String(n), X(yd), Y(W-8)); }
     if (!scene) return;
     c.lineWidth = 3;
@@ -790,6 +838,10 @@
   }
 
   function drawScene(scene, t){
+    if (scene && view.follow && view.zoom > 1.001){
+      var fb = sample(scene.ball, t);
+      view.x0 = fb[0] - view.yards/view.zoom/2; view.y0 = fb[1] - W/view.zoom/2; clampView();
+    }
     drawField(scene);
     if (!scene) return;
     var c = ctx, r = Math.max(3.5, view.px*0.85);
@@ -818,7 +870,7 @@
     c.fillStyle = turned ? defC : '#8b4513'; c.fill(); c.lineWidth=1.5; c.strokeStyle='#fff'; c.stroke(); c.restore();
     scene.events.forEach(function(e){
       if (t < e.t) return;
-      var label = e.text, fs = Math.max(12, view.px*2.1);
+      var label = e.text, fs = Math.min(30, Math.max(12, view.px*2.1));
       c.font = '400 '+fs+'px Anton, Impact, sans-serif'; c.textAlign='center'; c.textBaseline='bottom';
       var w = c.measureText(label).width + 14, lx = Math.max(w/2+4, Math.min(view.w-w/2-4, X(e.x))), ly = Math.max(fs+12, Y(e.y)-r-6);
       c.fillStyle = e.kind==='good' ? 'rgba(22,101,52,.95)' : e.kind==='bad' ? 'rgba(153,27,27,.95)' : 'rgba(11,11,13,.85)';
@@ -858,6 +910,48 @@
   $('restartBtn').onclick = function(){ anim.t = 0; anim.draw(); anim.play(); };
   $('scrub').oninput = function(){ anim.stop(); anim.seek(this.value/1000); };
 
+  // ---------- zoom controls ----------
+  function zoomBy(f){ setZoom(view.zoom * f); }
+  $('zin').onclick = function(){ zoomBy(1.6); };
+  $('zout').onclick = function(){ zoomBy(1/1.6); };
+  $('zfit').onclick = function(){ fitView(anim.scene); redraw(); };
+  $('zframe').onclick = function(){ frameView(anim.scene, true); redraw(); };
+  $('zfollow').onclick = function(){
+    view.follow = !view.follow;
+    if (view.follow && view.zoom < 2) setZoom(2.6); else redraw();
+  };
+  var ptrs = {}, pinch = 0;
+  function local(e){ var r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+  cv.addEventListener('pointerdown', function(e){
+    if (view.zoom <= 1.001 && e.pointerType === 'touch') return;
+    ptrs[e.pointerId] = local(e); try { cv.setPointerCapture(e.pointerId); } catch (x) {}
+    pinch = 0; if (view.zoom > 1.001) cv.style.cursor = 'grabbing';
+  });
+  cv.addEventListener('pointermove', function(e){
+    if (!ptrs[e.pointerId]) return;
+    var now = local(e), prev = ptrs[e.pointerId], ids = Object.keys(ptrs);
+    if (ids.length >= 2){
+      ptrs[e.pointerId] = now;
+      var a = ptrs[ids[0]], b = ptrs[ids[1]], d = Math.hypot(a[0]-b[0], a[1]-b[1]);
+      if (pinch) setZoom(view.zoom * d / pinch, (a[0]+b[0])/2, (a[1]+b[1])/2);
+      pinch = d; return;
+    }
+    ptrs[e.pointerId] = now;
+    if (view.zoom <= 1.001) return;
+    view.follow = false;
+    view.x0 -= (now[0]-prev[0]) / view.px; view.y0 -= (now[1]-prev[1]) / view.px;
+    clampView(); redraw();
+  });
+  function endPtr(e){ delete ptrs[e.pointerId]; pinch = 0; if (view.zoom > 1.001) cv.style.cursor = 'grab'; }
+  cv.addEventListener('pointerup', endPtr); cv.addEventListener('pointercancel', endPtr);
+  // Ctrl/⌘ + scroll (and trackpad pinch) zooms; plain scroll still scrolls the page.
+  cv.addEventListener('wheel', function(e){
+    if (!(e.ctrlKey || e.metaKey)) return;
+    e.preventDefault();
+    var p = local(e); setZoom(view.zoom * Math.exp(-Math.max(-120, Math.min(120, e.deltaY)) * 0.006), p[0], p[1]);
+  }, { passive:false });
+  cv.addEventListener('dblclick', function(){ if (view.zoom > 1.001){ fitView(anim.scene); redraw(); } else { frameView(anim.scene, true); redraw(); } });
+
   // ---------- keyboard ----------
   // Only while focus is inside the play browser, so the homepage scrolls normally.
   document.addEventListener('keydown', function(e){
@@ -865,6 +959,9 @@
     var tag = (e.target.tagName||'').toLowerCase();
     if (tag==='input' || tag==='select' || tag==='textarea') return;
     if (e.key===' ' ){ e.preventDefault(); if (current) (anim.playing ? anim.stop() : anim.play()); }
+    if (e.key==='+' || e.key==='='){ e.preventDefault(); zoomBy(1.6); }
+    if (e.key==='-' || e.key==='_'){ e.preventDefault(); zoomBy(1/1.6); }
+    if (e.key==='0'){ e.preventDefault(); fitView(anim.scene); redraw(); }
     if ((e.key==='d' || e.key==='D') && current && simAvailable(current.p)){
       var opts = [''].concat(PRESET_ORDER);
       setDefense(opts[(opts.indexOf(simKey)+1) % opts.length]);
@@ -918,7 +1015,14 @@
       chips($('ftag'), TAGS.map(function(t){return [t[0],t[1]];}), 'tag');
       refresh();
     };
-    window.addEventListener('resize', function(){ if (root.hidden) return; sizeCanvas(); camera(anim.scene); anim.draw(); });
+    window.addEventListener('resize', function(){
+      if (root.hidden) return;
+      var w0 = view.w, y0 = view.yards;
+      sizeCanvas();
+      if (view.w === w0) return;                 // height-only resize (phone address bar): keep zoom and pan untouched
+      if (view.yards !== y0) camera(anim.scene); // phone <-> desktop layout switch: reframe
+      redraw();
+    });
   }
 
   // ---------- tabs: Real plays / Draw board ----------
@@ -952,7 +1056,7 @@
 
   readHash();
   if (narrow.matches) $('filtersBox').removeAttribute('open');
-  sizeCanvas(); drawScene(null, 0);
+  sizeCanvas(); drawScene(null, 0); refreshZoomUI();
   if (pendingPlay){
     // shared play link: open straight to it
     start();
