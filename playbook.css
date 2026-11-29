@@ -35,6 +35,19 @@
 .pb-tbtn.pb-primary{background:var(--pb-accent);color:#111;border-color:var(--pb-accent)}
 #pb input[type=range]{flex:1;min-width:120px;accent-color:var(--pb-accent)}
 .pb-tsel{background:var(--pb-panel-2);border:1px solid var(--pb-line);border-radius:8px;padding:6px 8px;font-family:var(--pb-mono);font-size:.8rem}
+.pb-deflabel{font-family:var(--pb-mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--pb-faint)}
+.pb-defsel{border-color:#38bdf8}
+.pb-defsel:disabled{opacity:.45;border-color:var(--pb-line);cursor:not-allowed}
+
+/* SIMULATION — deliberately a different color from RECONSTRUCTION so the two are never confused */
+.pb-badge.pb-badge-sim{color:#38bdf8;border-color:rgba(56,189,248,.6);background:rgba(8,20,32,.88)}
+.pb-simbox{border:1px solid rgba(56,189,248,.45);background:rgba(56,189,248,.07);border-radius:10px;padding:10px 12px;font-size:.92rem}
+.pb-simhead{font-size:1rem;margin-bottom:4px}
+.pb-simtag{font-family:var(--pb-mono);font-size:.64rem;font-weight:700;letter-spacing:.14em;color:#0b0b0d;background:#38bdf8;border-radius:4px;padding:2px 6px;margin-right:8px;vertical-align:2px}
+.pb-simbox ul{margin:4px 0 6px;padding-left:18px;color:var(--pb-muted)}
+.pb-simbox li b{color:var(--pb-fg)}
+.pb-v-good{color:var(--pb-good)} .pb-v-bad{color:var(--pb-bad)} .pb-v-neutral{color:#facc15}
+.pb-simnote{font-family:var(--pb-mono);font-size:.7rem;color:var(--pb-faint)}
 
 .pb-card{padding:14px 16px;border-top:1px solid var(--pb-line);display:grid;gap:8px}
 .pb-situation{font-family:var(--pb-display);font-weight:400;font-size:1.35rem;letter-spacing:.02em}

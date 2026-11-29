@@ -266,10 +266,71 @@
     $('facts').innerHTML = f.map(function(x){ return '<span class="pb-fact">'+x+'</span>'; }).join('');
     $('swOff').style.background = teamColor(p.off);
     $('swDef').style.borderColor = teamColor(p.def);
-    anim.load(buildScene(p));
+    loadScene();
     if (autoplay && !reduceMotion) anim.play(); else anim.seek(reduceMotion ? 1 : 0);
     if (share) writeHash();
   }
+
+  // ---------- defense sandbox UI ----------
+  var simKey = '';
+  function loadScene(){
+    var scene = buildScene(current.p, simKey);
+    anim.load(scene);
+    renderSim(scene);
+  }
+  function renderSim(scene){
+    var p = current.p, avail = simAvailable(p), dsel = $('def'), badge = $('badge'), box = $('sim');
+    dsel.disabled = !avail;
+    dsel.title = avail ? 'Swap in a different defense' : 'The sandbox works on runs and targeted passes';
+    dsel.value = simKey;
+    if (scene.sim){
+      badge.textContent = 'SIMULATION · ' + scene.sim.name.toUpperCase();
+      badge.classList.add('pb-badge-sim');
+      box.hidden = false;
+      box.innerHTML = '<div class="pb-simhead"><span class="pb-simtag">SIMULATION</span>'+esc(scene.sim.name)+
+        ' vs this play: <b class="pb-v-'+scene.sim.kind+'">'+scene.sim.verdict+'</b></div>'+
+        '<ul>'+scene.sim.lines.map(function(l){ return '<li>'+l+'</li>'; }).join('')+'</ul>'+
+        '<div class="pb-simnote">Rules-based what-if: the real play\'s offense against a different defense. Not a prediction of what would have happened.</div>';
+    } else {
+      badge.textContent = 'RECONSTRUCTION';
+      badge.classList.remove('pb-badge-sim');
+      if (simKey && !avail){
+        box.hidden = false;
+        box.innerHTML = '<div class="pb-simnote">The defense sandbox works on runs and targeted passes. Sacks, scrambles and throwaways have no intended target to test, so this play is shown as it happened.</div>';
+      } else box.hidden = true;
+    }
+  }
+  function setDefense(key){
+    simKey = key || '';
+    if (!current) { $('def').value = simKey; return; }
+    loadScene();
+    if (!reduceMotion) anim.play(); else anim.seek(1);
+    writeHash();
+  }
+  $('def').onchange = function(){ setDefense(this.value); };
+
+  // ---------- defense sandbox presets (SIMULATION) ----------
+  // Rules-based what-ifs, not predictions. Landmarks are yards past the line of
+  // scrimmage (x) and absolute field width (y). lag = man defender reaction time.
+  var PRESETS = {
+    c0:{name:'Cover 0 blitz', rush:6, man:true, press:1.2, lag:0.40, extraRush:true, box:8,
+        deep:function(){ return []; }},
+    c1:{name:'Cover 1 man-free', rush:5, man:true, press:1.2, lag:0.30, box:8, deepHalf:13,
+        deep:function(l,b){ return [[l+15,b]]; }},
+    m2:{name:'2-Man', rush:4, man:true, press:1.6, lag:0.24, box:6, deepHalf:13.3,
+        deep:function(l){ return [[l+16,W*0.27],[l+16,W*0.73]]; }},
+    c2:{name:'Cover 2 zone', rush:4, box:6, deepHalf:13.3,
+        deep:function(l){ return [[l+16,W*0.27],[l+16,W*0.73]]; },
+        under:function(l,b){ return [[l+5,7],[l+5,W-7],[l+8,b-9],[l+8,b+9],[l+9,b]]; }},
+    c3:{name:'Cover 3 zone', rush:4, box:7, deepHalf:8.9,
+        deep:function(l){ return [[l+17,W/6],[l+18,W/2],[l+17,W*5/6]]; },
+        under:function(l,b){ return [[l+6,9],[l+6,W-9],[l+8,b-5],[l+8,b+5]]; }},
+    c4:{name:'Cover 4 quarters', rush:4, box:7, deepHalf:6.7,
+        deep:function(l){ return [[l+14,W*0.12],[l+15,W*0.38],[l+15,W*0.62],[l+14,W*0.88]]; },
+        under:function(l,b){ return [[l+5,10],[l+5,W-10],[l+8,b]]; }}
+  };
+  var PRESET_ORDER = ['c0','c1','m2','c2','c3','c4'];
+  function simAvailable(p){ return p.ty==='run' || (p.ty==='pass' && !!p.pl); }
 
   // ---------- reconstruction ----------
   // Field coords in yards: x 0..120 (left end zone 0-10, goal lines at 10 and 110),
@@ -278,7 +339,7 @@
   function clampX(x){ return Math.max(0.6, Math.min(119.4, x)); }
   function clampY(y){ return Math.max(1, Math.min(W-1, y)); }
 
-  function buildScene(p){
+  function buildScene(p, simKey){
     var los = 10 + (100 - (p.yl==null?75:p.yl));
     var by = HASH[p.hash] || HASH.M;
     var T0 = 1.0;                       // snap
@@ -302,18 +363,32 @@
     var recs = [];
     for (i=0;i<nRec;i++) recs.push(actor('off', recSpots[i][0], clampY(recSpots[i][1])));
 
-    // --- defense alignment (illustrative, but box + rusher counts are real when charted) ---
-    var box = p.box || (p.ty==='run' ? 7 : 6);
-    box = Math.max(4, Math.min(box, 10));
-    var nDL = Math.min(4, box), nLB = box - nDL, nDB = 11 - box;
-    var dl = [], lb = [], db = [];
+    // --- defense alignment ---
+    // As played: illustrative spots, but box + rusher counts are real when charted.
+    // Simulation: alignment comes from the chosen coverage preset instead.
+    var S = (simKey && PRESETS[simKey] && simAvailable(p)) ? PRESETS[simKey] : null;
     var dlY = [-3.4,-1.2,1.2,3.4];
-    for (i=0;i<nDL;i++) dl.push(actor('def', los+1.1, by+dlY[i]));
-    for (i=0;i<nLB;i++) lb.push(actor('def', los+4.5, by+((i-(nLB-1)/2)*3.2)));
-    var dbSpots = [[los+6,recs[0]?recs[0].kf[0][2]:6],[los+6,recs[1]?recs[1].kf[0][2]:W-6],
-                   [los+13,by-9],[los+13,by+9],[los+6,recs[2]?recs[2].kf[0][2]:by-8],[los+8,by+7],[los+10,by]];
-    for (i=0;i<nDB;i++) db.push(actor('def', dbSpots[i][0], clampY(dbSpots[i][1])));
-    var defense = dl.concat(lb, db);
+    var defense = [], rushers = [], roles = [], nDL = 4, simInfo = null;
+    if (!S) {
+      var box = p.box || (p.ty==='run' ? 7 : 6);
+      box = Math.max(4, Math.min(box, 10));
+      nDL = Math.min(4, box);
+      var nLB = box - nDL, nDB = 11 - box;
+      var dl = [], lb = [], db = [];
+      for (i=0;i<nDL;i++) dl.push(actor('def', los+1.1, by+dlY[i]));
+      for (i=0;i<nLB;i++) lb.push(actor('def', los+4.5, by+((i-(nLB-1)/2)*3.2)));
+      var dbSpots = [[los+6,recs[0]?recs[0].kf[0][2]:6],[los+6,recs[1]?recs[1].kf[0][2]:W-6],
+                     [los+13,by-9],[los+13,by+9],[los+6,recs[2]?recs[2].kf[0][2]:by-8],[los+8,by+7],[los+10,by]];
+      for (i=0;i<nDB;i++) db.push(actor('def', dbSpots[i][0], clampY(dbSpots[i][1])));
+      defense = dl.concat(lb, db);
+      var nRush = p.ty==='run' ? 0 : (p.rsh || 4);
+      rushers = defense.slice(0, Math.min(nRush, defense.length));
+      if (p.blz) rushers.slice(nDL).forEach(function(a){ a.ring = true; });
+    } else {
+      roles = alignSim(S);
+      defense = roles.map(function(r){ return r.a; });
+      rushers = roles.filter(function(r){ return r.kind==='rush'; }).map(function(r){ return r.a; });
+    }
 
     // Pre-snap motion (FTN 'is_motion'): slot man jogs toward the ball.
     if (p.mo && recs[2]) { var r2=recs[2]; go(r2, 0.25, r2.kf[0][1], r2.kf[0][2]); go(r2, T0-0.05, r2.kf[0][1]-0.3, by-5); }
@@ -325,10 +400,6 @@
     var end = T0 + 2.5;
     var gain = p.yds || 0;
 
-    // rushers (real count when charted): DL first, then blitzing LBs/DBs
-    var nRush = p.ty==='run' ? 0 : (p.rsh || 4);
-    var rushers = defense.slice(0, Math.min(nRush, defense.length));
-    if (p.blz) rushers.slice(nDL).forEach(function(a){ a.ring = true; });
 
     function olPush(t, dx){ ol.forEach(function(a){ go(a, t, a.kf[0][1]+dx, a.kf[0][2]); }); }
 
@@ -345,15 +416,30 @@
       if (carrier !== qb) { go(qb, T0+0.5, qb.kf[0][1]-0.6, by+(side||1)*-0.6); go(qb, tEnd, qb.kf[0][1]-1.5, by); }
       go(carrier, tHand, (carrier.kf[0][1]+los)/2 - 1, (carrier.kf[0][2]+hole[1])/2);
       go(carrier, tHole, hole[0], hole[1]);
-      go(carrier, tEnd, ex, ey);
-      ball.push([tHand, (carrier.kf[0][1]+los)/2 - 1, (carrier.kf[0][2]+hole[1])/2],[tHole, hole[0], hole[1]],[tEnd, ex, ey]);
-      olPush(T0+0.9, 1.6); ol.forEach(function(a){ go(a, tEnd, a.kf[0][1]+2, a.kf[0][2]+gapOff*0.2); });
+      ball.push([tHand, (carrier.kf[0][1]+los)/2 - 1, (carrier.kf[0][2]+hole[1])/2],[tHole, hole[0], hole[1]]);
+      olPush(T0+0.9, 1.6);
       backs.slice(1).forEach(function(b){ go(b, tHole, los+0.5, hole[1]-side*1.5); });
-      recs.forEach(function(r){ go(r, tEnd, r.kf[0][1]+5, r.kf[0][2]+(ey-r.kf[0][2])*0.25); });
-      pursue(defense, carrier, tEnd, ex, ey, 0.9);
-      end = tEnd + 0.4;
-      events.push({t:tEnd, text: p.td?'TOUCHDOWN':(p.fl?'FUMBLE':((gain>0?'+':'')+gain)), x:ex, y:ey, kind: p.td?'good':p.fl?'bad':'neutral'});
-      if (p.fl) ball.push([tEnd+0.35, ex+1.5, ey-1.5]);
+      var rm = S ? runMath(gapOff) : null;
+      if (rm && rm.unblocked > 0) {
+        // SIMULATION: the extra box defender is unblocked and fills the hole
+        var stopX = clampX(los + Math.min(gain, 1)), stopY = hole[1], tStop = tHole + 0.35;
+        go(carrier, tStop, stopX, stopY); ball.push([tStop, stopX, stopY]);
+        rm.free.forEach(function(d, ix){ go(d, tHole, hole[0]+1.4, hole[1]+(ix?1.3:0)); go(d, tStop, stopX+0.8, stopY+(ix?1.1:0.3)); });
+        ol.forEach(function(a){ go(a, tStop, a.kf[0][1]+1.8, a.kf[0][2]+gapOff*0.2); });
+        recs.forEach(function(r){ go(r, tStop, r.kf[0][1]+3, r.kf[0][2]); });
+        pursue(defense.filter(function(d){ return rm.free.indexOf(d)<0; }), carrier, tStop+0.4, stopX, stopY, 0.9);
+        end = tStop + 0.9;
+        events.push({t:tStop, text:'STOPPED', x:stopX, y:stopY, kind:'bad'});
+      } else {
+        go(carrier, tEnd, ex, ey); ball.push([tEnd, ex, ey]);
+        ol.forEach(function(a){ go(a, tEnd, a.kf[0][1]+2, a.kf[0][2]+gapOff*0.2); });
+        recs.forEach(function(r){ go(r, tEnd, r.kf[0][1]+5, r.kf[0][2]+(ey-r.kf[0][2])*0.25); });
+        pursue(defense, carrier, tEnd, ex, ey, 0.9);
+        end = tEnd + 0.4;
+        events.push({t:tEnd, text: p.td?'TOUCHDOWN':(p.fl?'FUMBLE':((gain>0?'+':'')+gain)), x:ex, y:ey, kind: p.td?'good':p.fl?'bad':'neutral'});
+        if (p.fl) ball.push([tEnd+0.35, ex+1.5, ey-1.5]);
+      }
+      if (rm) simInfo = runVerdict(rm);
     } else {
       // pass, sack, scramble share the dropback
       var drop = {U:5.5, P:2.5, S:1.2}[p.qbl] || 1.5;
@@ -363,6 +449,18 @@
       olPush(T0+0.5, -1.2);
       backs.forEach(function(b,ix){ go(b, T0+0.8, b.kf[0][1]+0.5, by+(ix%2?-1.8:1.8)); });
       var tThrow = tSet + (p.plen==='D' ? 1.3 : 0.75);
+      if (p.ty==='pass' && p.pl) {
+        // catch geometry comes first so the throw can wait for the receiver to get there
+        var lane = {L: Math.max(6, by-12), M: by, R: Math.min(W-6, by+12)}[p.pl];
+        var air = p.air!=null ? p.air : (p.plen==='D'?22:6);
+        var cx = clampX(los + air), cy = clampY(lane);
+        var dist = Math.hypot(cx-qx, cy-by);
+        var flight = 0.35 + dist*0.022;
+        // receivers run ~9 yd/s: this is where he is when the ball comes out
+        var stemX = Math.min(cx, Math.max(los + 1, cx - 9*flight));
+        tThrow = Math.max(tThrow, T0 + (stemX - los + 1)/9 + 0.2);
+        var tCatch = tThrow + flight;
+      }
 
       if (p.ty==='sack') {
         var sx = clampX(los + gain), tSack = tThrow + 0.3;
@@ -388,7 +486,7 @@
         end = tEnd2 + 0.4;
         events.push({t:tEnd2, text: p.td?'TOUCHDOWN':((gain>0?'+':'')+gain), x:sx2, y:sy2, kind:p.td?'good':'neutral'});
       } else {
-        rushers.forEach(function(a,ix){ go(a, tThrow+0.15, qx+1.4+ix*0.3, by+((ix%4)-1.5)*1.4); });
+        if (!S) rushers.forEach(function(a,ix){ go(a, tThrow+0.15, qx+1.4+ix*0.3, by+((ix%4)-1.5)*1.4); });
         if (!p.pl) {
           // no target charted (throwaway / batted / spike-like)
           var tx = los + 6, ty = by > W/2 ? W+2 : -2;
@@ -398,20 +496,15 @@
           end = tThrow + 1.3;
           events.push({t:tThrow+0.9, text:'THROWN AWAY', x:tx, y:clampY(ty), kind:'neutral'});
         } else {
-          var lane = {L: Math.max(6, by-12), M: by, R: Math.min(W-6, by+12)}[p.pl];
-          var air = p.air!=null ? p.air : (p.plen==='D'?22:6);
-          var cx = clampX(los + air), cy = clampY(lane);
-          var dist = Math.hypot(cx-qx, cy-by);
-          var tCatch = tThrow + 0.35 + dist*0.022;
           // target = receiver lined up closest to the lane
           var target = recs.slice().sort(function(a,b){ return Math.abs(a.kf[0][2]-cy)-Math.abs(b.kf[0][2]-cy); })[0] || backs[0];
           var others = recs.filter(function(r){ return r!==target; });
           if (target) {
-            var stemX = Math.min(cx, los + Math.max(3, air*0.6));
             go(target, tThrow, stemX, (target.kf[0][2]*0.4 + cy*0.6));
             go(target, tCatch, cx, cy);
           }
           routes(others, los, tCatch, by);
+          if (S) { simInfo = simPass(); } else {
           ball.push([tThrow, qx+0.4, by],[tCatch, cx, cy]);
           var coverers = defense.filter(function(a){return rushers.indexOf(a)<0;});
           // the defender aligned closest to the catch point plays the ball; the rest cover
@@ -440,13 +533,174 @@
             events.push({t:tEnd3, text: p.td?'TOUCHDOWN':('+'+gain), x:ex2, y:ey2, kind:p.td?'good':'neutral'});
             if (p.fl) { ball.push([tEnd3+0.35, ex2+1.5, ey2-1.5]); events.push({t:tEnd3+0.2, text:'FUMBLE', x:ex2, y:ey2-3, kind:'bad'}); }
           }
+          } // end as-played outcome
         }
       }
     }
     actors.forEach(function(a){ var k=a.kf[a.kf.length-1]; if (k[0]<end) a.kf.push([end,k[1],k[2]]); a.kf.sort(function(x,y){return x[0]-y[0];}); });
     ball.sort(function(x,y){return x[0]-y[0];});
     var fdx = p.tg ? Math.min(110, los + p.tg) : null;
-    return { p:p, los:los, fd:fdx, actors:actors, ball:ball, events:events, dur:end, off:p.off, def:p.def };
+    var zones = roles.filter(function(r){ return r.kind==='zone'; }).map(function(r){ return {x:r.lm[0], y:r.lm[1], r:r.label==='deep'?7:4.5}; });
+    return { p:p, los:los, fd:fdx, actors:actors, ball:ball, events:events, dur:end, off:p.off, def:p.def,
+             sim: S ? simInfo : null, simKey: S ? simKey : '', zones: zones };
+
+    // ---- SIMULATION helpers (only used when a preset is chosen) ----
+    function alignSim(S){
+      var out = [], k, deep = S.deep(los, by);
+      if (p.ty==='run'){
+        for (k=0;k<4;k++) out.push({a:actor('def', los+1.1, by+dlY[k]), kind:'box'});
+        var nLBr = S.box-4;
+        for (k=0;k<nLBr;k++) out.push({a:actor('def', los+4.5, by+((k-(nLBr-1)/2)*3.2)), kind:'box'});
+        var rest = 11 - S.box, dps = deep.slice(0, rest);
+        dps.forEach(function(lm){ out.push({a:actor('def', lm[0]-2, lm[1]), kind:'deep'}); });
+        for (k=0;k<rest-dps.length;k++){
+          var r = recs[k], ry = r ? r.kf[0][2] : by+(k%2?6:-6);
+          out.push({a:actor('def', r ? los+(S.man?1.4:6) : los+8, clampY(r ? ry+(ry<by?0.8:-0.8) : ry)), kind:'cb'});
+        }
+        return out;
+      }
+      var nCov = 11 - S.rush, nMan = 0, extra = 0, unders = [];
+      if (S.man){ nMan = Math.min(recs.length, nCov - deep.length); extra = nCov - deep.length - nMan; }
+      else unders = S.under(los, by);
+      var nRushAll = S.rush + (S.extraRush ? extra : 0);
+      if (S.extraRush) extra = 0;
+      for (k=0;k<4;k++) out.push({a:actor('def', los+1.1, by+dlY[k]), kind:'rush'});
+      for (k=4;k<nRushAll;k++){
+        var j = k-4, bl = actor('def', los+3.8, clampY(by + (j%2?1:-1)*(2.2 + (j>>1)*2.6)));
+        bl.ring = true; out.push({a:bl, kind:'rush', blitz:true});
+      }
+      for (k=0;k<nMan;k++){
+        var rr = recs[k], y0 = rr.kf[0][2];
+        out.push({a:actor('def', los+S.press, clampY(y0+(y0<by?0.7:-0.7))), kind:'man', rec:rr});
+      }
+      var robbers = [[los+7,by],[los+7,by-6],[los+7,by+6]];
+      for (k=0;k<extra;k++) out.push({a:actor('def', los+5, robbers[k%3][1]), kind:'zone', lm:robbers[k%3], label:'robber'});
+      deep.forEach(function(lm){ out.push({a:actor('def', lm[0]-3, lm[1]), kind:'zone', lm:lm, label:'deep'}); });
+      unders.forEach(function(lm){ out.push({a:actor('def', los+4.5, lm[1]), kind:'zone', lm:lm, label:'under'}); });
+      return out;
+    }
+
+    // The blocking scheme was built for the box the offense actually saw. Extra defenders
+    // the preset adds beyond that are the ones nobody is assigned to.
+    function runMath(gapOff){
+      var real = p.box || 7, charted = !!p.box;
+      var boxRoles = roles.filter(function(r){ return r.kind==='box'; });
+      var extra = boxRoles.length - real;
+      var unb = (extra > 0 && gain > 1) ? extra : 0;   // already stuffed? nothing to take away
+      var holeY = by + gapOff;
+      var free = boxRoles.slice(4)
+        .sort(function(a,b){ return Math.abs(a.a.kf[0][2]-holeY) - Math.abs(b.a.kf[0][2]-holeY); })
+        .slice(0, Math.min(unb, 2)).map(function(r){ return r.a; });
+      return { box: boxRoles.length, real: real, charted: charted, extra: extra, unblocked: unb, free: free };
+    }
+    function runVerdict(rm){
+      var lines = ['As played: <b>'+rm.real+'</b> in the box'+(rm.charted?'':' (estimated)')+', gain of <b>'+gain+'</b>.',
+                   S.name+' puts <b>'+rm.box+'</b> in the box.'];
+      var v, kind;
+      if (rm.unblocked > 0){ v = 'STOPPED'; kind = 'bad';
+        lines.push(rm.extra+' more defender'+(rm.extra>1?'s':'')+' than the blocking was built for, so '+(rm.extra>1?'they come':'he comes')+' free and fill'+(rm.extra>1?'':'s')+' the hole.'); }
+      else if (rm.extra > 0){ v = 'STILL STUFFED'; kind = 'bad'; lines.push('The real run already went nowhere; a heavier box only makes it worse.'); }
+      else if (rm.extra === 0){ v = 'SAME BOX'; kind = 'neutral'; lines.push('Same numbers the real run faced, so the real gain is shown.'); }
+      else { v = 'LIGHTER BOX'; kind = 'good'; lines.push((-rm.extra)+' fewer in the box than the real run faced. The real gain is shown; it would have had more room.'); }
+      lines.push('Assumes the offense keeps the same blocking scheme.');
+      return { name: S.name, verdict: v, kind: kind, lines: lines };
+    }
+
+    function simPass(){
+      var blockers = 5 + backs.length;              // backs stay in to protect in this model
+      var rushRoles = roles.filter(function(r){ return r.kind==='rush'; });
+      var unb = Math.max(0, rushRoles.length - blockers);
+      var free = rushRoles.slice().reverse().slice(0, unb).map(function(r){ return r.a; }); // blitzers come free
+      var tPress = Infinity;
+      free.forEach(function(a){ var s0 = a.kf[0]; tPress = Math.min(tPress, T0 + 0.25 + Math.hypot(s0[1]-qx, s0[2]-by)/7.5); });
+      var pressured = tPress < tThrow - 0.05;
+      var tRush = pressured ? tPress : tThrow + 0.15;
+      rushRoles.forEach(function(r, ix){
+        if (free.indexOf(r.a) >= 0) go(r.a, tRush, qx+0.7, by+(ix%2?0.6:-0.6));
+        else go(r.a, tRush, qx+2.2+(ix%2)*0.3, by+((ix%5)-2)*1.3);
+      });
+      roles.forEach(function(r){
+        if (r.kind==='man'){
+          for (var t=T0+0.1; t<=tCatch+1e-6; t+=0.1){
+            var R = at(r.rec, Math.max(T0, t - S.lag));
+            go(r.a, t, R[0], R[1]+(R[1]<by?0.5:-0.5));
+          }
+        } else if (r.kind==='zone'){
+          // deep defenders read the QB and break sooner and faster than underneath defenders
+          var isDeep = r.label==='deep', speed = isDeep ? 8.5 : 7.5;
+          var tDrop = T0 + 1.2, tReact = Math.max(tDrop, tThrow + (isDeep ? 0.2 : 0.3));
+          var half = r.label==='deep' ? S.deepHalf : 7;     // zone half-width in yards
+          var pos = [r.lm[0], r.lm[1]];
+          go(r.a, tDrop, pos[0], pos[1]);
+          // between the drop and the break: match whoever threatens the zone
+          for (var tz = tDrop + 0.1; tz <= tReact + 1e-6; tz += 0.1){
+            var want = [r.lm[0], r.lm[1]];
+            var eligible = recs.concat(backs);
+            for (var e = 0; e < eligible.length; e++){
+              var Q = at(eligible[e], tz);
+              if (Math.abs(Q[1] - r.lm[1]) > half) continue;
+              if (r.label==='deep'){ if (Q[0] > r.lm[0] - 7 && Q[0] + 2 > want[0]) want = [Q[0] + 2, r.lm[1] + (Q[1]-r.lm[1])*0.6]; }
+              else if (Q[0] > los && Q[0] < r.lm[0] + 4){ want = [r.lm[0], r.lm[1] + (Q[1]-r.lm[1])*0.5]; break; }
+            }
+            var mx = want[0]-pos[0], my = want[1]-pos[1], md = Math.hypot(mx, my), cap = 0.7; // 7 yd/s
+            if (md > cap){ mx *= cap/md; my *= cap/md; }
+            pos = [pos[0]+mx, pos[1]+my];
+            go(r.a, tz, pos[0], pos[1]);
+          }
+          var dx = cx - pos[0], dy = cy - pos[1], dd = Math.hypot(dx, dy);
+          var f = dd > 0 ? Math.min(1, Math.max(0, tCatch - tReact)*speed/dd) : 1;
+          go(r.a, tCatch, pos[0]+dx*f, pos[1]+dy*f);
+        }
+      });
+      var best = null;
+      roles.forEach(function(r){
+        if (r.kind==='rush') return;
+        var P = at(r.a, tCatch), d = Math.hypot(P[0]-cx, P[1]-cy);
+        if (!best || d < best.d) best = { r:r, d:d };
+      });
+      var sep = best ? best.d : 99;
+      // thresholds follow NFL Next Gen Stats: 1 yard or less is a "tight window"
+      var verdict = pressured ? 'PRESSURE' : sep >= 3 ? 'OPEN' : sep > 1 ? 'CONTESTED' : 'COVERED';
+      var roleName = !best ? '' : best.r.kind==='man' ? 'his man' : best.r.label==='deep' ? 'a deep-zone defender' : best.r.label==='robber' ? 'the robber' : 'an underneath-zone defender';
+
+      if (pressured){
+        ball.push([tPress, qx+0.4, by]);
+        end = tPress + 0.9;
+        events.push({t:tPress, text:'PRESSURE', x:qx, y:by, kind:'bad'});
+      } else {
+        ball.push([tThrow, qx+0.4, by],[tCatch, cx, cy]);
+        var B = best && best.r.a;
+        if (verdict==='OPEN'){
+          if (p.c){
+            var ex2 = clampX(los + gain + (p.td?1:0)); if (p.td) ex2 = Math.max(ex2, 110.8);
+            var ey2 = clampY(cy + (cy<W/2?-2:2)), tEnd3 = tCatch + Math.max(0.35, Math.abs(ex2-cx)*0.1);
+            if (target) go(target, tEnd3, ex2, ey2);
+            ball.push([tEnd3, ex2, ey2]);
+            if (B) go(B, tEnd3, ex2+0.9, ey2+0.6);
+            end = tEnd3 + 0.5;
+          } else { if (B) go(B, tCatch+0.6, cx+1.2, cy+0.8); end = tCatch + 1.0; }
+          events.push({t:tCatch, text:'OPEN', x:cx, y:cy, kind:'good'});
+        } else if (verdict==='CONTESTED'){
+          if (B) go(B, tCatch+0.2, cx+0.6, cy+0.4);
+          end = tCatch + 0.9;
+          events.push({t:tCatch, text:'CONTESTED', x:cx, y:cy, kind:'neutral'});
+        } else {
+          if (B) go(B, tCatch+0.1, cx+0.3, cy+0.2);
+          ball.push([tCatch+0.3, cx+1.2, cy-1.0]);
+          end = tCatch + 0.9;
+          events.push({t:tCatch, text:'COVERED', x:cx, y:cy, kind:'bad'});
+        }
+      }
+      var lines = [];
+      var rushLine = 'Rush: <b>'+rushRoles.length+'</b> vs <b>'+blockers+'</b> blockers';
+      if (!unb) rushLine += ', so the pocket holds.';
+      else if (pressured) rushLine += '. '+unb+' come'+(unb>1?'':'s')+' free and reach'+(unb>1?'':'es')+' the QB '+(tThrow-tPress).toFixed(1)+'s before the real throw.';
+      else rushLine += '. '+unb+' come'+(unb>1?'':'s')+' free, but the ball is out '+(tPress-tThrow).toFixed(1)+'s before he arrives.';
+      lines.push(rushLine);
+      lines.push((pressured ? 'Had he thrown it, the target would be <b>' : 'The target is <b>')+sep.toFixed(1)+' yds</b> from '+roleName+' at the catch point.');
+      if (verdict==='OPEN' && p.c) lines.push('Yards after the catch are the real ones.');
+      return { name:S.name, verdict:verdict, kind: verdict==='OPEN'?'good':verdict==='CONTESTED'?'neutral':'bad', lines:lines, sep:sep, pressured:pressured };
+    }
 
     function routes(list, los, t, by){
       list.forEach(function(r, ix){
@@ -473,6 +727,8 @@
       });
     }
   }
+
+  if (/[?&]pbdebug\b/.test(location.search)) window.__pb = { buildScene: buildScene, presets: PRESET_ORDER, available: simAvailable };
 
   function ease(u){ return u<0.5 ? 2*u*u : 1-Math.pow(-2*u+2,2)/2; }
   function sample(kf, t){
@@ -542,6 +798,12 @@
     var tr = []; for (var s=0; s<=t; s+=0.05) tr.push(sample(scene.ball, s));
     c.strokeStyle='rgba(255,255,255,.5)'; c.setLineDash([4,4]); c.lineWidth=1.5; c.beginPath();
     tr.forEach(function(q,i){ if(i) c.lineTo(X(q[0]),Y(q[1])); else c.moveTo(X(q[0]),Y(q[1])); }); c.stroke(); c.setLineDash([]);
+    // SIMULATION: shade each zone defender's landmark so viewers can read the coverage
+    (scene.zones||[]).forEach(function(z){
+      c.beginPath(); c.ellipse(X(z.x), Y(z.y), z.r*view.px, z.r*view.px*0.75, 0, 0, Math.PI*2);
+      c.fillStyle = rgba(defC, 0.13); c.fill();
+      c.setLineDash([5,4]); c.lineWidth = 1.2; c.strokeStyle = rgba(defC, 0.55); c.stroke(); c.setLineDash([]);
+    });
     scene.actors.forEach(function(a){
       var q = sample(a.kf, t);
       c.beginPath(); c.arc(X(q[0]), Y(q[1]), r, 0, Math.PI*2);
@@ -565,6 +827,9 @@
     });
   }
   function roundRect(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
+  function rgba(hex, a){
+    var n = parseInt(hex.slice(1),16); return 'rgba('+(n>>16)+','+((n>>8)&255)+','+(n&255)+','+a+')';
+  }
   function shade(hex, f){
     var n = parseInt(hex.slice(1),16), r=n>>16, g=(n>>8)&255, b=n&255;
     function m(v){ return Math.round(f<0 ? v*(1+f) : v+(255-v)*f); }
@@ -600,6 +865,10 @@
     var tag = (e.target.tagName||'').toLowerCase();
     if (tag==='input' || tag==='select' || tag==='textarea') return;
     if (e.key===' ' ){ e.preventDefault(); if (current) (anim.playing ? anim.stop() : anim.play()); }
+    if ((e.key==='d' || e.key==='D') && current && simAvailable(current.p)){
+      var opts = [''].concat(PRESET_ORDER);
+      setDefense(opts[(opts.indexOf(simKey)+1) % opts.length]);
+    }
     if (e.key==='ArrowDown' || e.key==='ArrowUp'){
       if (!visible.length) return;
       e.preventDefault();
@@ -614,19 +883,20 @@
   // so the homepage's own #live / #hosts anchors keep working)
   var pendingPlay = null;
   function hashPlay(){
-    var m = /^#play=([A-Za-z0-9_]+)\.(\d+)\.([A-Z]{2,3})\.(off|def|all)$/.exec(location.hash);
-    return m ? { g:m[1], p:+m[2], t:m[3], s:m[4] } : null;
+    var m = /^#play=([A-Za-z0-9_]+)\.(\d+)\.([A-Z]{2,3})\.(off|def|all)(?:\.(c0|c1|m2|c2|c3|c4))?$/.exec(location.hash);
+    return m ? { g:m[1], p:+m[2], t:m[3], s:m[4], d:m[5]||'' } : null;
   }
   function readHash(){
     var h = hashPlay(); if (!h) return;
     if (TEAM[h.t]) state.team = h.t;
     state.side = h.s; state.game = h.g;
+    simKey = h.d;
     pendingPlay = { g:h.g, p:h.p };
   }
   function writeHash(){
     if (!current) return;
     history.replaceState(null, '', location.pathname + location.search +
-      '#play=' + current.g.id + '.' + current.p.id + '.' + state.team + '.' + state.side);
+      '#play=' + current.g.id + '.' + current.p.id + '.' + state.team + '.' + state.side + (simKey ? '.'+simKey : ''));
   }
 
   // ---------- wiring ----------

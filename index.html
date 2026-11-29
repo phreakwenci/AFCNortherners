@@ -754,7 +754,7 @@
                 <div class="pb-stage" aria-label="Play reconstruction">
                     <div class="pb-canvas-wrap">
                         <canvas id="pb-field" width="1180" height="524" role="img" aria-label="Field diagram of the selected play"></canvas>
-                        <div class="pb-badge">RECONSTRUCTION</div>
+                        <div class="pb-badge" id="pb-badge">RECONSTRUCTION</div>
                         <div class="pb-empty" id="pb-empty">Pick a play from the list below.</div>
                     </div>
                     <div class="pb-transport">
@@ -764,10 +764,23 @@
                         <select class="pb-tsel" id="pb-speed" aria-label="Playback speed">
                             <option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option>
                         </select>
+                        <label class="pb-deflabel" for="pb-def">Defense</label>
+                        <select class="pb-tsel pb-defsel" id="pb-def">
+                            <option value="">As played</option>
+                            <optgroup label="Simulate against">
+                                <option value="c0">Cover 0 blitz</option>
+                                <option value="c1">Cover 1 man-free</option>
+                                <option value="m2">2-Man</option>
+                                <option value="c2">Cover 2 zone</option>
+                                <option value="c3">Cover 3 zone</option>
+                                <option value="c4">Cover 4 quarters</option>
+                            </optgroup>
+                        </select>
                     </div>
                     <div class="pb-card" id="pb-card" hidden>
                         <div class="pb-situation" id="pb-situation"></div>
                         <div class="pb-result" id="pb-result"></div>
+                        <div class="pb-simbox" id="pb-sim" hidden></div>
                         <div class="pb-facts" id="pb-facts"></div>
                         <div class="pb-desc" id="pb-desc"></div>
                         <div class="pb-legend">
@@ -821,7 +834,7 @@
                         </div>
                     </details>
                     <div class="pb-list">
-                        <div class="pb-listhead"><span id="pb-count">—</span><span class="pb-hint">↑ ↓ to step through plays · space to play</span></div>
+                        <div class="pb-listhead"><span id="pb-count">—</span><span class="pb-hint">↑ ↓ step plays · space play · D cycle defense</span></div>
                         <div class="pb-rows" id="pb-rows" role="list"></div>
                     </div>
                 </div>
