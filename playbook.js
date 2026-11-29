@@ -235,6 +235,7 @@
   // ---------- selection + card ----------
   function select(item, autoplay, share){
     current = item;
+    ink.draft = null; ink.items = ink.store[inkKey()] || (ink.store[inkKey()] = []);
     markCurrent(item);
     if (item.el) {
       // scroll inside the list only, so the page (and the field) stays put
@@ -789,6 +790,33 @@
   var cv = $('field'), ctx = cv.getContext('2d');
   var view = {x0:0, y0:0, zoom:1, follow:false, yards:120, base:1};
   var MAXZOOM = 6;
+  // On-field markup (telestrator). Marks live in field yards, so they hold still through zoom/pan/playback.
+  var ink = { on:false, tool:'pen', color:'#facc15', items:[], draft:null, store:{} };
+  function inkKey(){ return current ? current.g.id + ':' + current.p.id : ''; }
+  function drawInk(){
+    var all = ink.draft ? ink.items.concat([ink.draft]) : ink.items;
+    all.forEach(function(it){
+      var c = ctx, a = it.p[0], b = it.p[1];
+      c.save(); c.strokeStyle = it.c; c.fillStyle = it.c; c.lineWidth = 4; c.lineCap = 'round'; c.lineJoin = 'round';
+      c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 4;
+      if (it.k === 'pen'){
+        c.beginPath();
+        it.p.forEach(function(q, i){ if (i) c.lineTo(X(q[0]), Y(q[1])); else c.moveTo(X(q[0]), Y(q[1])); });
+        if (it.p.length === 1) c.lineTo(X(a[0]) + 0.1, Y(a[1]));
+        c.stroke();
+      } else if (it.k === 'arrow' && b){
+        var x1 = X(a[0]), y1 = Y(a[1]), x2 = X(b[0]), y2 = Y(b[1]), ang = Math.atan2(y2-y1, x2-x1), hl = 15;
+        c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
+        c.beginPath(); c.moveTo(x2, y2);
+        c.lineTo(x2 - hl*Math.cos(ang - Math.PI/6), y2 - hl*Math.sin(ang - Math.PI/6));
+        c.lineTo(x2 - hl*Math.cos(ang + Math.PI/6), y2 - hl*Math.sin(ang + Math.PI/6));
+        c.closePath(); c.fill();
+      } else if (it.k === 'ring' && b){
+        c.beginPath(); c.arc(X(a[0]), Y(a[1]), Math.hypot(b[0]-a[0], b[1]-a[1]) * view.px, 0, Math.PI*2); c.stroke();
+      }
+      c.restore();
+    });
+  }
   function sizeCanvas(){
     var w = cv.parentNode.clientWidth || 800, dpr = window.devicePixelRatio || 1;
     view.yards = w < 700 ? 60 : 120;
@@ -809,8 +837,12 @@
     var f = $('zfollow'); if (f) f.setAttribute('aria-pressed', view.follow ? 'true':'false');
     var zo = $('zout'), zi = $('zin'); if (zo) zo.disabled = view.zoom <= 1.001; if (zi) zi.disabled = view.zoom >= MAXZOOM - 0.001;
     // one finger may scroll the page until the field is zoomed; then it pans the field
-    cv.style.touchAction = view.zoom > 1.001 ? 'none' : 'pan-y';
-    cv.style.cursor = view.zoom > 1.001 ? 'grab' : '';
+    cv.style.touchAction = (ink.on || view.zoom > 1.001) ? 'none' : 'pan-y';
+    cv.style.cursor = ink.on ? 'crosshair' : (view.zoom > 1.001 ? 'grab' : '');
+    var ib = $('inkbtn'); if (ib) ib.setAttribute('aria-pressed', ink.on ? 'true' : 'false');
+    var it = $('inktools'); if (it) it.hidden = !ink.on;
+    var ub = $('inkundo'); if (ub) ub.disabled = !ink.items.length;
+    var cb = $('inkclear'); if (cb) cb.disabled = !ink.items.length;
   }
   function redraw(){ refreshZoomUI(); anim.draw(); }
   function setZoom(z, ax, ay){
@@ -920,6 +952,7 @@
       roundRect(c, lx-w/2, ly-fs-6, w, fs+8, 5); c.fill();
       c.fillStyle='#fff'; c.fillText(label, lx, ly);
     });
+    drawInk();
   }
   function roundRect(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
   function rgba(hex, a){
@@ -963,29 +996,71 @@
     view.follow = !view.follow;
     if (view.follow && view.zoom < 2) setZoom(2.6); else redraw();
   };
+  function setTool(t){ ink.tool = t; Array.prototype.forEach.call(root.querySelectorAll('.pb-tool'), function(b){ b.setAttribute('aria-pressed', b.dataset.tool === t ? 'true':'false'); }); }
+  function setColor(c){ ink.color = c; Array.prototype.forEach.call(root.querySelectorAll('.pb-swatch'), function(b){ b.setAttribute('aria-pressed', b.dataset.c === c ? 'true':'false'); }); }
+  $('inkbtn').onclick = function(){ ink.on = !ink.on; ink.draft = null; redraw(); };
+  Array.prototype.forEach.call(root.querySelectorAll('.pb-tool'), function(b){ b.onclick = function(){ setTool(b.dataset.tool); }; });
+  Array.prototype.forEach.call(root.querySelectorAll('.pb-swatch'), function(b){ b.onclick = function(){ setColor(b.dataset.c); }; });
+  function inkUndo(){ if (ink.items.length){ ink.items.pop(); redraw(); } }
+  $('inkundo').onclick = inkUndo;
+  $('inkclear').onclick = function(){ ink.items.length = 0; redraw(); };
+  $('inksave').onclick = function(){
+    if (!anim.scene) return;
+    try {
+      var a = document.createElement('a');
+      a.download = (boardLabel().replace(/[^a-z0-9\-_ ]/gi,'').trim() || 'afc-north-play') + '.png';
+      a.href = cv.toDataURL('image/png'); a.click();
+    } catch (x) {}
+  };
   var ptrs = {}, pinch = 0;
   function local(e){ var r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+  function world(e){ var q = local(e); return [q[0]/view.px + view.x0, q[1]/view.px + view.y0]; }
   cv.addEventListener('pointerdown', function(e){
-    if (view.zoom <= 1.001 && e.pointerType === 'touch') return;
+    if (!ink.on && view.zoom <= 1.001 && e.pointerType === 'touch') return;
     ptrs[e.pointerId] = local(e); try { cv.setPointerCapture(e.pointerId); } catch (x) {}
-    pinch = 0; if (view.zoom > 1.001) cv.style.cursor = 'grabbing';
+    pinch = 0;
+    if (ink.on && Object.keys(ptrs).length === 1 && anim.scene){
+      var w0 = world(e);
+      ink.draft = { k: ink.tool, c: ink.color, p: ink.tool === 'pen' ? [w0] : [w0, w0] };
+      redraw();
+    } else if (view.zoom > 1.001) cv.style.cursor = 'grabbing';
   });
   cv.addEventListener('pointermove', function(e){
     if (!ptrs[e.pointerId]) return;
     var now = local(e), prev = ptrs[e.pointerId], ids = Object.keys(ptrs);
     if (ids.length >= 2){
       ptrs[e.pointerId] = now;
+      ink.draft = null;                          // a second finger means pinch, not draw
       var a = ptrs[ids[0]], b = ptrs[ids[1]], d = Math.hypot(a[0]-b[0], a[1]-b[1]);
       if (pinch) setZoom(view.zoom * d / pinch, (a[0]+b[0])/2, (a[1]+b[1])/2);
       pinch = d; return;
     }
     ptrs[e.pointerId] = now;
+    if (ink.on){
+      if (!ink.draft) return;
+      var w1 = world(e);
+      if (ink.draft.k === 'pen'){
+        var lp = ink.draft.p[ink.draft.p.length-1];
+        if (Math.hypot((w1[0]-lp[0])*view.px, (w1[1]-lp[1])*view.px) < 3) return;
+        ink.draft.p.push(w1);
+      } else ink.draft.p[1] = w1;
+      redraw(); return;
+    }
     if (view.zoom <= 1.001) return;
     view.follow = false;
     view.x0 -= (now[0]-prev[0]) / view.px; view.y0 -= (now[1]-prev[1]) / view.px;
     clampView(); redraw();
   });
-  function endPtr(e){ delete ptrs[e.pointerId]; pinch = 0; if (view.zoom > 1.001) cv.style.cursor = 'grab'; }
+  function endPtr(e){
+    delete ptrs[e.pointerId]; pinch = 0;
+    if (ink.draft){
+      var d = ink.draft; ink.draft = null;
+      var keep = d.k === 'pen' ? d.p.length >= 1 : Math.hypot(d.p[1][0]-d.p[0][0], d.p[1][1]-d.p[0][1]) > 0.3;
+      if (keep && e.type === 'pointerup') ink.items.push(d);
+      redraw();
+    }
+    refreshZoomUI();
+  }
   cv.addEventListener('pointerup', endPtr); cv.addEventListener('pointercancel', endPtr);
   // Ctrl/⌘ + scroll (and trackpad pinch) zooms; plain scroll still scrolls the page.
   cv.addEventListener('wheel', function(e){
@@ -993,7 +1068,7 @@
     e.preventDefault();
     var p = local(e); setZoom(view.zoom * Math.exp(-Math.max(-120, Math.min(120, e.deltaY)) * 0.006), p[0], p[1]);
   }, { passive:false });
-  cv.addEventListener('dblclick', function(){ if (view.zoom > 1.001){ fitView(anim.scene); redraw(); } else { frameView(anim.scene, true); redraw(); } });
+  cv.addEventListener('dblclick', function(){ if (ink.on) return; if (view.zoom > 1.001){ fitView(anim.scene); redraw(); } else { frameView(anim.scene, true); redraw(); } });
 
   // ---------- keyboard ----------
   // Only while focus is inside the play browser, so the homepage scrolls normally.
@@ -1002,6 +1077,8 @@
     var tag = (e.target.tagName||'').toLowerCase();
     if (tag==='input' || tag==='select' || tag==='textarea') return;
     if (e.key===' ' ){ e.preventDefault(); if (current) (anim.playing ? anim.stop() : anim.play()); }
+    if ((e.ctrlKey || e.metaKey) && (e.key==='z' || e.key==='Z') && ink.items.length){ e.preventDefault(); inkUndo(); return; }
+    if (e.key==='Escape' && ink.on){ ink.on = false; ink.draft = null; redraw(); return; }
     if (e.key==='+' || e.key==='='){ e.preventDefault(); zoomBy(1.6); }
     if (e.key==='-' || e.key==='_'){ e.preventDefault(); zoomBy(1/1.6); }
     if (e.key==='0'){ e.preventDefault(); fitView(anim.scene); redraw(); }

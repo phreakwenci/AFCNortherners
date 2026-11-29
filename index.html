@@ -755,6 +755,21 @@
                     <div class="pb-canvas-wrap">
                         <canvas id="pb-field" width="1180" height="524" role="img" aria-label="Field diagram of the selected play"></canvas>
                         <div class="pb-badge" id="pb-badge">RECONSTRUCTION</div>
+                        <div class="pb-ink" role="group" aria-label="Draw on the play">
+                            <button type="button" id="pb-inkbtn" class="pb-inkbtn" aria-pressed="false" title="Draw on the play (Esc to stop)">✎ Draw</button>
+                            <span class="pb-inktools" id="pb-inktools" hidden>
+                                <button type="button" class="pb-tool" data-tool="pen" aria-pressed="true" title="Freehand">Pen</button>
+                                <button type="button" class="pb-tool" data-tool="arrow" aria-pressed="false" title="Arrow">Arrow</button>
+                                <button type="button" class="pb-tool" data-tool="ring" aria-pressed="false" title="Circle">Circle</button>
+                                <button type="button" class="pb-swatch" data-c="#facc15" aria-pressed="true" aria-label="Yellow" style="--sw:#facc15"></button>
+                                <button type="button" class="pb-swatch" data-c="#ffffff" aria-pressed="false" aria-label="White" style="--sw:#ffffff"></button>
+                                <button type="button" class="pb-swatch" data-c="#f87171" aria-pressed="false" aria-label="Red" style="--sw:#f87171"></button>
+                                <button type="button" class="pb-swatch" data-c="#38bdf8" aria-pressed="false" aria-label="Blue" style="--sw:#38bdf8"></button>
+                                <button type="button" id="pb-inkundo" title="Undo (Ctrl/⌘ Z)" disabled>Undo</button>
+                                <button type="button" id="pb-inkclear" title="Clear markup" disabled>Clear</button>
+                                <button type="button" id="pb-inksave" title="Save the field as an image">Save PNG</button>
+                            </span>
+                        </div>
                         <div class="pb-zoom" role="group" aria-label="Zoom the field">
                             <button type="button" id="pb-zout" title="Zoom out ( - )" aria-label="Zoom out">−</button>
                             <span class="pb-zlvl" id="pb-zlvl" aria-live="polite">1×</span>
@@ -798,7 +813,7 @@
                             <span><span class="pb-sw" style="background:#facc15;border-radius:2px"></span>First-down line</span>
                             <span><span class="pb-sw" style="background:#3b82f6;border-radius:2px"></span>Line of scrimmage</span>
                             <span>Ball path, direction, depth and result come from the play data. Player alignment is illustrative.</span>
-                            <span class="pb-hint">Zoom: buttons, Ctrl/⌘ + scroll, pinch, or double-click. Drag to pan.</span>
+                            <span class="pb-hint">Zoom: buttons, Ctrl/⌘ + scroll, pinch, or double-click. Drag to pan. ✎ Draw to mark up the play.</span>
                         </div>
                     </div>
                 </div>
