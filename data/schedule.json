@@ -1,8 +1,8 @@
 {
  "season": 2026,
- "updated": "2026-12-01T03:54:04+00:00",
+ "updated": "2026-12-01T14:42:28+00:00",
  "source": "nflverse",
- "currentWeek": 12,
+ "currentWeek": 13,
  "games": [
   {
    "id": "2026_01_NE_SEA",
@@ -2502,12 +2502,12 @@
    "date": "2026-12-01T01:15:00Z",
    "away": "CAR",
    "home": "TB",
-   "awayScore": null,
-   "homeScore": null,
-   "state": "pre",
-   "completed": false,
-   "winner": null,
-   "detail": "",
+   "awayScore": 38,
+   "homeScore": 20,
+   "state": "post",
+   "completed": true,
+   "winner": "CAR",
+   "detail": "Final",
    "afcNorth": false
   },
   {

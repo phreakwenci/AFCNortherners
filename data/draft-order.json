@@ -1,6 +1,6 @@
 {
  "draftYear": 2027,
- "updated": "2026-12-01T03:54:04+00:00",
+ "updated": "2026-12-01T14:42:28+00:00",
  "projected": true,
  "note": "If the season ended today. Tiebreakers approximate.",
  "order": [
@@ -57,7 +57,7 @@
    "pick": 8,
    "abbr": "TB",
    "team": "Tampa Bay Buccaneers",
-   "record": "3-7",
+   "record": "3-8",
    "afcNorth": false
   },
   {
@@ -134,7 +134,7 @@
    "pick": 19,
    "abbr": "CAR",
    "team": "Carolina Panthers",
-   "record": "5-5",
+   "record": "6-5",
    "afcNorth": false
   },
   {
