@@ -1,0 +1,36 @@
+{
+ "updated": "2026-12-01T21:58:29+00:00",
+ "note": "Backup copy of the Active Hot Takes. The site reads /api/takes first; this file is only used if that is down.",
+ "takes": [
+  {
+   "id": "rectgBf8XAcU2sEUF",
+   "text": "The Bengals win the AFC North.",
+   "yes": 0,
+   "no": 0
+  },
+  {
+   "id": "rec5JPV4GAvTqXz8G",
+   "text": "The Steelers win a playoff game this season.",
+   "yes": 0,
+   "no": 0
+  },
+  {
+   "id": "recdqMr3ga3phlWl2",
+   "text": "The Browns should start Shedeur Sanders over Deshaun Watson for the rest of the season.",
+   "yes": 0,
+   "no": 0
+  },
+  {
+   "id": "recny97xQRLtcuCxY",
+   "text": "The Ravens should keep pushing for the playoffs instead of tanking.",
+   "yes": 0,
+   "no": 0
+  },
+  {
+   "id": "recS2Vw2D2aD80Gbo",
+   "text": "The Chargers finish with the No. 1 overall pick.",
+   "yes": 0,
+   "no": 0
+  }
+ ]
+}
