@@ -46,6 +46,12 @@ Humans: edit this file to change how the jobs behave.
 - **Team codes:** ESPN abbreviations everywhere (BAL CIN CLE PIT, JAX, LAR, WSH…).
 - **Email voice:** short bar-talk. Open "Hello AFC Northerners," and sign off
   "Your friendly AI assistant, on behalf of AFC Northerners". Send from afcnortherners@gmail.com.
+- **Time zones:** Quote times to Jan in Pacific. Pacific is UTC-8 (PST) from the first Sunday in November to the second Sunday
+  in March, and UTC-7 (PDT) the rest of the year. Convert from UTC with the right offset for that date, and double-check
+  before writing "AM/PM PT" in any message (e.g. 19:24 UTC on Nov 20 = 11:24 AM PST).
+- **Dates and weekdays:** never work out a weekday in your head. Run `date -d YYYY-MM-DD +%A` (convert game times from UTC to
+  Pacific first) before writing "Thursday", "Friday", "Sunday" etc. in any message or Notion field. (Mistake to avoid: DEN @ PIT on
+  2026-11-27 is a FRIDAY, not Thanksgiving Thursday.)
 - **Honesty rule:** if a source is missing (no transcript yet, connector down, ESPN data stale), skip that part and
   say so in the note to Jan. Never invent picks, quotes, stats or takes.
 - **Sending rule:** emails to the six hosts are pre-approved for the jobs below. The 6-Pack Friday newsletter to
@@ -94,6 +100,9 @@ the site shows those with a "?" until Jan confirms (ticks Verified in Airtable) 
      previous weeks, so only this week's takes (plus promoted fan takes) are Active and the meter starts at 0 votes.
      Never delete anything — old votes stay in Airtable as history.
    - List the takes you added in the note to Jan (step 6) so a bad one can be unticked in Airtable in seconds.
+   - Then rewrite `data/hot-takes.json` (the site's backup copy of the Active takes: `{"updated", "note", "takes": [{id, text, yes, no}]}`)
+     from Airtable and publish it. Takes and votes normally go through the Cloudflare Worker at `afcnortherners.com/api/*`
+     (`workers/hottakes/`); n8n is retired.
    - **Fan submissions:** fans suggest takes through the site's Submit Your Hot Take form, which creates rows in the
      same Hot Takes table with **Active unchecked, no Sort Order, and 0/blank votes** (anything with Active unchecked and a
      `createdTime` since the last Wednesday that you didn't create yourself). Review them each Wednesday:

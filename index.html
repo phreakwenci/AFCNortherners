@@ -2708,28 +2708,44 @@ async function submitContact() {
 }
 
 // ── Hot Take Meter ────────────────────────────────────────────────────────────
-const N8N_WEBHOOK = 'https://afcnortherners.app.n8n.cloud/webhook/airtable-records';
+// Takes + votes go through our Cloudflare Worker (workers/hottakes/worker.js) at /api/*.
+// If it's down, takes still show from data/hot-takes.json (refreshed by the Wednesday job), with voting paused.
+const HT_API = '/api/takes';
+const HT_VOTE = '/api/vote';
+const HT_FALLBACK = 'data/hot-takes.json';
 
 let HOT_TAKES = [];
+let HT_VOTING = true;
 // Remember this browser's votes so a refresh can't vote twice (best effort; private windows can still re-vote)
 const htVoted = (() => { try { return JSON.parse(localStorage.getItem('an-ht-voted') || '{}'); } catch (e) { return {}; } })();
 function saveHtVoted() { try { localStorage.setItem('an-ht-voted', JSON.stringify(htVoted)); } catch (e) {} }
 
+function htNormalize(records) {
+    return (records || []).map(r => ({
+        id:   r.id,
+        text: r.text || r.fields?.['Take Text'] || '',
+        yes:  r.yes || r.fields?.['Yes Votes'] || 0,
+        no:   r.no  || r.fields?.['No Votes']  || 0,
+    })).filter(t => t.id && t.text);
+}
+
 async function fetchHotTakes() {
     try {
-        const res = await fetch(N8N_WEBHOOK);
-        if (!res.ok) throw new Error('Webhook fetch failed: ' + res.status);
+        const res = await fetch(HT_API, { cache: 'no-store' });
+        if (!res.ok) throw new Error('Hot Takes API ' + res.status);
+        HOT_TAKES = htNormalize(await res.json());
+        HT_VOTING = true;
+        if (HOT_TAKES.length) return;
+    } catch (err) {
+        console.warn('Hot Takes API unavailable, using fallback file', err);
+    }
+    try {
+        const res = await fetch(HT_FALLBACK + '?t=' + Date.now());
         const data = await res.json();
-        // Handle both array response and Airtable-style {records:[]} response
-        const records = Array.isArray(data) ? data : (data.records || []);
-        HOT_TAKES = records.map(r => ({
-            id:   r.id || r.fields?.id || Math.random().toString(36).slice(2),
-            text: r.fields?.['Take Text'] || r['Take Text'] || r.text || '',
-            yes:  r.fields?.['Yes Votes'] || r['Yes Votes'] || r.yes || 0,
-            no:   r.fields?.['No Votes']  || r['No Votes']  || r.no  || 0,
-        }));
-    } catch(err) {
-        console.error('Hot Takes fetch error:', err);
+        HOT_TAKES = htNormalize(data.takes || data);
+        HT_VOTING = false;
+    } catch (err) {
+        console.error('Hot Takes fallback failed:', err);
         HOT_TAKES = [];
     }
 }
@@ -2761,7 +2777,7 @@ function renderHotTakes() {
                 <span>${total} vote${total!==1?'s':''}</span>
                 <span class="text-zinc-500 font-bold">${noPct}% ❄️ Cap</span>
             </div>
-            ${voted ? `<p class="text-xs text-center text-gray-500">You voted: <span class="${voted==='yes'?'text-green-400':'text-blue-400'} font-bold">${voted==='yes'?'🔥 FIRE':'❄️ CAP'}</span></p>`
+            ${!HT_VOTING ? `<p class="text-xs text-center text-gray-500">Voting is taking a quick break — check back soon.</p>` : voted ? `<p class="text-xs text-center text-gray-500">You voted: <span class="${voted==='yes'?'text-green-400':'text-blue-400'} font-bold">${voted==='yes'?'🔥 FIRE':'❄️ CAP'}</span></p>`
             : `<div class="flex gap-2">
                 <button class="ht-vote-btn" style="background:#16a34a;color:#fff;" onclick="htVote('${take.id}','yes')">🔥 FIRE</button>
                 <button class="ht-vote-btn" style="background:#1d4ed8;color:#fff;" onclick="htVote('${take.id}','no')">❄️ CAP</button>
@@ -2774,7 +2790,7 @@ function renderHotTakes() {
 }
 
 async function htVote(id, vote) {
-    if (htVoted[id]) return;
+    if (htVoted[id] || !HT_VOTING) return;
     htVoted[id] = vote;
     saveHtVoted();
     const take = HOT_TAKES.find(t => t.id === id);
@@ -2787,9 +2803,9 @@ async function htVote(id, vote) {
         const bar = document.getElementById('bar-' + id);
         if (bar) bar.style.width = yesPct + '%';
     }, 50);
-    // Send vote to Airtable via n8n
+    // Save the vote in Airtable through our Worker
     try {
-        await fetch('https://afcnortherners.app.n8n.cloud/webhook/airtable-vote', {
+        await fetch(HT_VOTE, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ id, vote })
