@@ -80,6 +80,11 @@ the site shows those with a "?" until Jan confirms (ticks Verified in Airtable) 
 
 ## Job: WEDNESDAY — show recap + takes & picks email
 1. Find last night's show in `transcripts/` (newest file). If absent, skip 2–3 and note it.
+   **Homepage hero:** the hero video (`data/hero.json`) must be the newest recap. Recaps usually go up Wednesday between
+   ~9:30 and ~11:50 AM PT, *after* the early workflow runs, so the site can lag. Check `data/hero.json` against the newest
+   upload (`transcripts/index.json`, or search the channel). If the newest recap isn't in `hero.json` yet, run the
+   "Update site data" workflow (dispatch as in the TUESDAY job), re-check, and if it still isn't there say so in the note
+   to Jan with the video link instead of leaving the site on last week's recap silently.
 2. **On-air picks:** log every winner/score prediction a host made on an AFC North game as an Airtable Weekly Picks record:
    Source=On-air, Verified unchecked, Result=Pending, Episode=YouTube URL, Quote=the transcript lines (with timestamps)
    it came from, Entry="Wk<N> — <Host> — <Game>". Only log when the speaker is reasonably clear. Never overwrite Email rows.
@@ -189,6 +194,13 @@ the site shows those with a "?" until Jan confirms (ticks Verified in Airtable) 
 ## Job: TUESDAY — grade the week
 1. Using `data/schedule.json`, set Result (Correct/Wrong/Tie) on every Pending Airtable Weekly Picks record whose game is final.
 2. Rebuild and publish `data/picks.json`.
+2b. **Check the live site shows the finished week** (the site is what Jan's audience sees, so verify it, don't assume):
+   fetch `https://afcnortherners.com/data/schedule.json` (add `?x=<random>` to skip caches) and confirm every AFC North game
+   of the week has `completed: true` with scores, and `data/standings.json` `updated` is newer than the last final whistle.
+   If not, run the "Update site data" workflow (`gh api -X POST repos/phreakwenci/AFCNortherners/actions/workflows/update-data.yml/dispatches -f ref=main`)
+   and re-check after ~2 minutes. If the dispatch is refused, tell Jan to press **Run workflow** on the Actions tab.
+   Then look at `https://afcnortherners.com/season.html` in a browser (Playwright; only afcnortherners.com is reachable, so abort other hosts)
+   and confirm the leaderboard text matches what you just graded. Mention any mismatch in the prep note.
 3. Email Jan a 5-line prep note for tonight's show: this week's pick standings (who went 3-0, who went 0-3), the season
    leaderboard top/bottom, and any unverified on-air picks still waiting for a check.
    Add a **"Hot Take Meter — read these on air"** block: for each Active take, its Fire % and vote count (Yes Votes vs

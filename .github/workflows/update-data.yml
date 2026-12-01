@@ -7,7 +7,8 @@ on:
     - cron: "*/30 17-23 * * 0"       # Sunday afternoon/evening
     - cron: "17 13 * * *"            # Daily catch-up
     # Transcripts: Tuesday show ends ~3am UTC Wed; captions take a few hours.
-    - cron: "41 8,13,18 * * 3"
+    # Recaps usually post Wed ~9:30-11:50am PT (17:30-19:50 UTC), so keep checking through Wed afternoon.
+    - cron: "41 8,13,18,20,22 * * 3"
   workflow_dispatch: {}
 
 permissions:
