@@ -96,6 +96,9 @@ the site shows those with a "?" until Jan confirms (ticks Verified in Airtable) 
    - Keep the meter fresh: afterwards no more than 8 takes may be Active. Uncheck Active on the oldest first (never
      delete — votes are history). Skip a take if an Active or recent one already says the same thing.
    - List the takes you added in the note to Jan (step 6) so a bad one can be unticked in Airtable in seconds.
+   - Then rewrite `data/hot-takes.json` (the site's backup copy of the Active takes: `{"updated", "note", "takes": [{id, text, yes, no}]}`)
+     from Airtable and publish it. Takes and votes normally go through the Cloudflare Worker at `afcnortherners.com/api/*`
+     (`workers/hottakes/`); n8n is retired.
    - **Fan submissions:** fans suggest takes through the site's Submit Your Hot Take form, which creates rows in the
      same Hot Takes table with **Active unchecked, no Sort Order, and 0/blank votes** (anything with Active unchecked and a
      `createdTime` since the last Wednesday that you didn't create yourself). Review them each Wednesday:
