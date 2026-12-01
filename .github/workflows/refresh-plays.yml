@@ -1,0 +1,60 @@
+name: Refresh play data
+
+# Rebuilds data/plays/<season>/ from nflverse so the Play Breakdown page
+# picks up every new game. Runs Tuesday morning (after Monday Night Football
+# is in nflverse, before the Tuesday show) and on demand.
+on:
+  schedule:
+    - cron: "17 14 * * 2"   # Tue 14:17 UTC = 9:17am ET / 6:17am PT
+  workflow_dispatch:
+    inputs:
+      season:
+        description: "Season to rebuild (blank = current NFL season)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-plays
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Work out season
+        id: season
+        run: |
+          if [ -n "${{ inputs.season }}" ]; then
+            echo "year=${{ inputs.season }}" >> "$GITHUB_OUTPUT"
+          else
+            # Jan/Feb games belong to the previous year's season
+            y=$(date -u +%Y); m=$(date -u +%-m)
+            if [ "$m" -lt 3 ]; then y=$((y-1)); fi
+            echo "year=$y" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build play data
+        run: python3 scripts/build_plays.py --season "${{ steps.season.outputs.year }}"
+
+      - name: Commit if changed
+        run: |
+          git config user.name "afcn-data-bot"
+          git config user.email "afcn-data-bot@users.noreply.github.com"
+          git add data/plays
+          if git diff --cached --quiet; then
+            echo "No new plays."
+          else
+            git commit -m "Refresh ${{ steps.season.outputs.year }} play data from nflverse"
+            # the site's other data workflow pushes to this branch too; rebase over it, retry once
+            git pull --rebase origin "${GITHUB_REF_NAME}" && git push || (git pull --rebase origin "${GITHUB_REF_NAME}" && git push)
+          fi
