@@ -20,16 +20,15 @@ Humans: edit this file to change how the jobs behave.
   - `data/draft-history.json` — every AFC North pick since 2000 (auto, from nflverse). `data/draft-live.json` — draft-night picks + host mocks.
 - **Publishing rule:** commit ONLY files under `data/` (and `transcripts/` if needed), rebase on `origin/main`,
   push to `main`. Never change any other file on main. Use commit messages like `Picks update Wk11`.
-- **Hosts (the main six)** — name / team / email:
-  | Host | Team | Email |
-  |---|---|---|
-  | Jan (Jan-David Soutar) — show owner | BAL | afcnortherners@gmail.com |
-  | Justen (Justen Finch) | BAL | [redacted] |
-  | Chris (Chris Adkins) | PIT | [redacted] |
-  | Gabe (Gabe Bellotti) | PIT | [redacted] |
-  | Rob (Rob Gressis) | CIN | [redacted] |
-  | Dave ("DGBG", Dave Green) | CLE | [redacted] |
-  Alternates (John, Ace) are not emailed.
+- **Hosts (the roster):** the host list and every email address live in a PRIVATE Airtable table, never in this
+  public repo. Airtable base `appnddOLSU3eJWA0M`, table `tblEApd8135BHtPbj` ("Hosts": Host, Full Name, Team, Email,
+  Email Weekly, Notes). Before any job that emails hosts, read that table with the Airtable connector and email every
+  row whose "Email Weekly" is checked (today: Jan, Justen, Chris (Adkins, PIT), Gabe, Rob, Dave (DGBG, CLE) and
+  ChrisD (Chris D., the new Browns co-host; a different person from Chris Adkins)). Wherever this playbook says
+  "the six hosts", it means all rows with "Email Weekly" checked. To add or remove a host, edit that table, not this
+  file. **Never write host email addresses into this repo, a commit message, a data file or any public page.**
+  When logging picks, use the row's "Host" value; if the Weekly Picks "Host" option does not exist yet (e.g. ChrisD),
+  create the record with typecast enabled so Airtable adds it. Alternates (John, Ace) are not emailed.
 - **Notion (AFC Northerners HQ):**
     (Entry, Week, Game "AWAY @ HOME", Host, Pick, Predicted Score, Source Email|On-air, Result Pending|Correct|Wrong|Tie, Verified, Episode, Quote)
   - 📥 Takes Submissions — `collection://8370d0f4-2c4a-4b33-93ad-641754e1db0b`
@@ -37,7 +36,7 @@ Humans: edit this file to change how the jobs behave.
   - 6-Pack Friday Layout & Style Guide — page `3252a1b0cda88149b96ef36cbed590a9` (read it before building an issue)
   - Public takes form: https://brook-nova-9f7.notion.site/3252a1b0cda88025a083e33783c6b6b1
 - **Airtable — Weekly Picks (source of truth for picks):** base `appnddOLSU3eJWA0M`, table `tblLKa319Hw12RYuf`
-  (Entry, Week, Game "AWAY @ HOME", Host Jan|Justen|Chris|Gabe|Rob|Dave, Pick, Predicted Score, Source Email|On-air,
+  (Entry, Week, Game "AWAY @ HOME", Host Jan|Justen|Chris|Gabe|Rob|Dave|ChrisD, Pick, Predicted Score, Source Email|On-air,
   Result Pending|Correct|Wrong|Tie, Verified, Episode, Quote). Picks moved here from Notion on 2026-11-14 because the
   Notion workspace hit its free block limit — do NOT write picks to Notion.
 - **Airtable — Hot Takes:** base `appnddOLSU3eJWA0M`, table `tblt6oqNTT99SLQqm`
