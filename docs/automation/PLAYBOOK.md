@@ -73,7 +73,10 @@ the site shows those with a "?" until Jan confirms (ticks Verified in Airtable) 
 ---
 
 ## Job: WEDNESDAY — show recap + takes & picks email
-1. Find last night's show in `transcripts/` (newest file). If absent, skip 2–3 and note it.
+1. Find last night's show in `transcripts/`. The show airs Tuesday night; the video is published and captioned on
+   Wednesday (last week's landed ~2:30 PM PT), so this job runs Wednesday ~4 PM PT. Only use a transcript whose
+   `published` date (in `transcripts/index.json`) is from *this* week's show. If it isn't there yet, do NOT reuse last
+   week's: retry with `send_later` in 90 minutes (up to 3 times), then skip 2–3 and tell Jan.
 2. **On-air picks:** log every winner/score prediction a host made on an AFC North game as an Airtable Weekly Picks record:
    Source=On-air, Verified unchecked, Result=Pending, Episode=YouTube URL, Quote=the transcript lines (with timestamps)
    it came from, Entry="Wk<N> — <Host> — <Game>". Only log when the speaker is reasonably clear. Never overwrite Email rows.
@@ -87,8 +90,9 @@ the site shows those with a "?" until Jan confirms (ticks Verified in Airtable) 
    - Add each to Airtable `Hot Takes`: Take Text, Team (the team it's about, or `All`), Week Label (`Week <N>` for the
      upcoming NFL week, e.g. `Week 11`; create the option if missing), Active ✔, Yes/No votes 0, Sort Order 1–5
      (spiciest first).
-   - Keep the meter fresh: afterwards no more than 8 takes may be Active. Uncheck Active on the oldest first (never
-     delete — votes are history). Skip a take if an Active or recent one already says the same thing.
+   - **Weekly reset (every Wednesday, after the show):** once the new takes are added, uncheck Active on EVERY take from
+     previous weeks, so only this week's takes (plus promoted fan takes) are Active and the meter starts at 0 votes.
+     Never delete anything — old votes stay in Airtable as history.
    - List the takes you added in the note to Jan (step 6) so a bad one can be unticked in Airtable in seconds.
    - **Fan submissions:** fans suggest takes through the site's Submit Your Hot Take form, which creates rows in the
      same Hot Takes table with **Active unchecked, no Sort Order, and 0/blank votes** (anything with Active unchecked and a
