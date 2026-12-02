@@ -198,6 +198,11 @@ the site shows those with a "?" until Jan confirms (ticks Verified in Airtable) 
    of the week has `completed: true` with scores, and `data/standings.json` `updated` is newer than the last final whistle.
    If not, run the "Update site data" workflow (`gh api -X POST repos/phreakwenci/AFCNortherners/actions/workflows/update-data.yml/dispatches -f ref=main`)
    and re-check after ~2 minutes. If the dispatch is refused, tell Jan to press **Run workflow** on the Actions tab.
+   **Playbook (play-by-play) page:** also confirm `https://afcnortherners.com/data/plays/2026/index.json` lists every game
+   of the week (all 16, not just the Thursday/Friday ones): its `games` array should include each `<season>_<week>_<AWAY>_<HOME>`
+   from `schedule.json` that is final. If any AFC North game is missing, run the "Refresh play data" workflow
+   (`gh api -X POST repos/phreakwenci/AFCNortherners/actions/workflows/refresh-plays.yml/dispatches -f ref=main`), wait ~1 minute,
+   and re-check. (Its Tuesday-only schedule never ran for Week 12, so don't assume it did.)
    Then look at `https://afcnortherners.com/season.html` in a browser (Playwright; only afcnortherners.com is reachable, so abort other hosts)
    and confirm the leaderboard text matches what you just graded. Mention any mismatch in the prep note.
 3. Email Jan a 5-line prep note for tonight's show: this week's pick standings (who went 3-0, who went 0-3), the season

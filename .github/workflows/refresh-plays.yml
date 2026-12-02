@@ -1,11 +1,13 @@
 name: Refresh play data
 
 # Rebuilds data/plays/<season>/ from nflverse so the Play Breakdown page
-# picks up every new game. Runs Tuesday morning (after Monday Night Football
-# is in nflverse, before the Tuesday show) and on demand.
+# picks up every new game. Runs daily (and after the Sunday/Monday night games) and on demand.
 on:
   schedule:
-    - cron: "17 14 * * 2"   # Tue 14:17 UTC = 9:17am ET / 6:17am PT
+    # The Tuesday-only schedule never fired for Week 12 (0 runs ever), so run daily as a safety net,
+    # plus right after the Sunday-night and Monday-night games.
+    - cron: "17 14 * * *"   # daily 14:17 UTC = 6:17am PT
+    - cron: "47 6 * * 1,2"  # Mon/Tue 06:47 UTC = Sun/Mon 10:47pm PT
   workflow_dispatch:
     inputs:
       season:
