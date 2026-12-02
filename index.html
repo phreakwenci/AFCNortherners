@@ -2800,11 +2800,14 @@ async function htSubmit(ev) {
             body: JSON.stringify({ text, team: htLane, website: document.getElementById('ht-hp').value }) });
         const d = await r.json().catch(() => ({}));
         if (r.status === 429) throw new Error('You have sent a few already today. Try again tomorrow!');
+        if (r.status === 400 && d.error === 'blocked') throw new Error('No links, emails, phone numbers or all-caps shouting, please. Reword it and try again.');
         if (!r.ok || !d.ok) throw new Error(d.error === 'bad take' ? 'That one did not look right. Try rewording it.' : 'x');
         document.getElementById('ht-form').reset(); htLane = null;
         document.querySelectorAll('.ht-lane').forEach(x => x.setAttribute('aria-checked', 'false'));
         document.getElementById('ht-count').textContent = '0/300';
-        htMsg('🔥 Got it! The hosts review every take. The best ones go on the meter.', true);
+        htMsg(d.status === 'live'
+            ? '🔥 You\'re on the meter! Close this and open the Hot Take Meter to see it.'
+            : '🔥 Got it! This one gets a quick look from the hosts before it goes on the meter.', true);
     } catch (err) {
         htMsg(err.message && err.message !== 'x' ? err.message
             : 'Could not send right now. <a class="underline" target="_blank" rel="noopener" href="' + HT_FORM_FALLBACK + '">Use the backup form</a>.', false);

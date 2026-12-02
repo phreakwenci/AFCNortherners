@@ -103,13 +103,13 @@ the site shows those with a "?" until Jan confirms (ticks Verified in Airtable) 
    - Then rewrite `data/hot-takes.json` (the site's backup copy of the Active takes: `{"updated", "note", "takes": [{id, text, yes, no}]}`)
      from Airtable and publish it. Takes and votes normally go through the Cloudflare Worker at `afcnortherners.com/api/*`
      (`workers/hottakes/`); n8n is retired.
-   - **Fan submissions:** fans suggest takes through the site's Submit Your Hot Take form, which creates rows in the
-     same Hot Takes table with **Active unchecked, no Sort Order, and 0/blank votes** (anything with Active unchecked and a
-     `createdTime` since the last Wednesday that you didn't create yourself). Review them each Wednesday:
-     pick up to **2** that are the most fun and debatable, apply the same safety rules as above, lightly tidy spelling and
-     make them a single vote-able sentence (keep the fan's idea), then tick Active, set Week Label to the upcoming week,
-     and Sort Order after your own takes. Leave the rest inactive — never delete a fan's submission. If none are usable,
-     add none; never invent a fan take.
+   - **Fan submissions:** fans submit through the site form (Worker `/api/submit`, see `workers/hottakes/`). The Worker moderates
+     automatically: clean takes go **live immediately** (Active ticked); doubtful ones (sensitive topic, rough language, AI flag or
+     AI unavailable) are saved **inactive** and wait for you. Each Wednesday: (1) review the inactive fan takes from the last week
+     (`createdTime` since last Wednesday, Active unchecked, that you didn't create), applying the same safety rules as above. Tidy one
+     that is fine into a single vote-able sentence and tick Active; leave the rest inactive, never delete. (2) Skim the fan takes the
+     Worker already made live and untick Active on any that break the safety rules. (3) The meter keeps at most 12 Active takes
+     (the Worker trims the oldest); keep your own picks within that.
    - In the note to Jan, list the fan takes you promoted and a count of the others ("6 fan submissions, 2 used"),
      with the rejected ones' text so Jan can overrule you.
 4. **6-Pack Friday issue:** create this week's issue page in Notion if missing (Status Draft, next Issue Number,
