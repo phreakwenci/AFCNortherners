@@ -1,34 +1,34 @@
 {
- "updated": "2026-12-01T21:58:29+00:00",
+ "updated": "2026-12-01T22:47:05+00:00",
  "note": "Backup copy of the Active Hot Takes. The site reads /api/takes first; this file is only used if that is down.",
  "takes": [
   {
-   "id": "rectgBf8XAcU2sEUF",
-   "text": "The Bengals win the AFC North.",
+   "id": "recc22qZHTSQU7Jbs",
+   "text": "The Steelers are better off with Mason Rudolph than Aaron Rodgers at quarterback.",
    "yes": 0,
    "no": 0
   },
   {
-   "id": "rec5JPV4GAvTqXz8G",
-   "text": "The Steelers win a playoff game this season.",
+   "id": "recKME5qxbWRcyLtC",
+   "text": "The Ravens' season is over.",
    "yes": 0,
    "no": 0
   },
   {
-   "id": "recdqMr3ga3phlWl2",
-   "text": "The Browns should start Shedeur Sanders over Deshaun Watson for the rest of the season.",
+   "id": "recbk3sTLVnNQuDbh",
+   "text": "The Bengals' run defense will get them knocked out of the playoffs.",
    "yes": 0,
    "no": 0
   },
   {
-   "id": "recny97xQRLtcuCxY",
-   "text": "The Ravens should keep pushing for the playoffs instead of tanking.",
+   "id": "recRmyNFKOLJW4XYB",
+   "text": "The Browns are the most unpredictable team in the NFL.",
    "yes": 0,
    "no": 0
   },
   {
-   "id": "recS2Vw2D2aD80Gbo",
-   "text": "The Chargers finish with the No. 1 overall pick.",
+   "id": "recm6ofqkcHKfc2hZ",
+   "text": "Nobody is the best team in the NFL until the playoffs.",
    "yes": 0,
    "no": 0
   }
