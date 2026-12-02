@@ -91,8 +91,9 @@ const MAX_ACTIVE = 12;   // the meter never shows more than this many takes; the
 //   reject = obvious junk (links, contact info, spam). Nothing is saved.
 //   review = saved INACTIVE for Jan/Claude to look at (sensitive topic, rough language, or the AI check flagged it / was unavailable).
 //   live   = saved ACTIVE right away.
-// House rules (Jan): swearing and raunchy humour are FINE. Racism, bigotry or hate of any kind is NOT, and neither are bots.
-// Also held for a human: accusations about crimes/off-field conduct, medical speculation about named players, personal attacks.
+// House rules (Jan): this is football, so injuries, crime, politics, swearing and raunchy humour are all FINE and go live.
+// NOT allowed: racism, bigotry or hate of any kind (rejected), and bots. Held for a human: threats/wishing death, doxxing,
+// self-harm, and sweeping claims about a group.
 const RX_REJECT = [
   /https?:\/\/|www\.|\b[a-z0-9-]+\.(com|net|org|io|co|gg|ly|xyz|me)\b/i,        // links
   /[\w.+-]+@[\w-]+\.[\w.]+/,                                                       // email addresses
@@ -101,17 +102,16 @@ const RX_REJECT = [
   /\b(\w+)(\s+\1){3,}\b/i,                                                         // spam word spam word
 ];
 const RX_SENSITIVE = [
-  /\b(arrest|arrested|charged|indict|lawsuit|sued|dui|assault|abuse|abused|rape|murder|killed|shot|gun|overdose|suicide|drugs?|steroids?|ped|cheat(er|ing)?|criminal|convict)/i,
-  /\b(torn|acl|concussion|injur(y|ed)|surgery|diagnos|cancer|disease|mental|depress|rehab|addict)/i,
-  /\b(all|every|these|those|you people)\s+(black|white|jewish|jews?|muslims?|mexicans?|asians?|gays?|trans|women|immigrants?|latinos?|indians?)\b/i,  // sweeping claims about a group
-  /\b(trump|biden|democrat|republican|maga|politic|abortion|religion|racis|sexis)/i,
-  /\b(kill (him|her|them|yourself)|hope .* dies?|should die|rot in)\b/i,
+  /\b(all|every|these|those|you people)\s+(black|white|jewish|jews?|muslims?|mexicans?|asians?|gays?|trans|women|immigrants?|latinos?|indians?)\b/i,  // sweeping claims about a group (bigotry check)
+  /\b(kill (him|her|them|yourself)|hope .* dies?|should die|rot in)\b/i,                                                                          // threats / wishing death on someone
 ];
 
-// Llama Guard categories: S10 = hate (racism, bigotry), S4 = child sexual exploitation -> rejected outright.
-// S12 = sexual content, S13 = elections -> allowed (raunchy is fine). Everything else flagged goes to a human.
+// Llama Guard categories: S10 = hate (racism, bigotry) and S4 = child sexual exploitation -> rejected outright.
+// Allowed (football talk: injuries, crime, accusations, politics, raunchy): S1 violent crimes, S2 non-violent crimes, S3 sex-related crimes,
+// S5 defamation, S6 specialized (medical) advice, S12 sexual content, S13 elections. Anything else flagged (privacy/doxxing S7, weapons S9,
+// self-harm S11, unknown) goes to a human.
 const REJECT_CATS = ['S10', 'S4'];
-const ALLOW_CATS = ['S12', 'S13'];
+const ALLOW_CATS = ['S1', 'S2', 'S3', 'S5', 'S6', 'S12', 'S13'];
 
 async function moderate(text, env) {
   for (const rx of RX_REJECT) if (rx.test(text)) return { verdict: 'reject', reason: 'links/contact info/spam' };
@@ -128,7 +128,7 @@ async function moderate(text, env) {
     if (safe) return { verdict: 'live', reason: 'passed' };
     const cats = (out && typeof out === 'object' && Array.isArray(out.categories)) ? out.categories : (String(out).match(/S\d+/g) || []);
     if (cats.some(c => REJECT_CATS.includes(c))) return { verdict: 'reject', reason: 'hate speech' };          // racism / bigotry: never published, never saved
-    if (cats.length && cats.every(c => ALLOW_CATS.includes(c))) return { verdict: 'live', reason: 'raunchy is fine' };
+    if (cats.length && cats.every(c => ALLOW_CATS.includes(c))) return { verdict: 'live', reason: 'football talk is fine' };
     return { verdict: 'review', reason: 'AI flagged' };
   } catch (e) {
     return { verdict: 'review', reason: 'AI check failed' };
