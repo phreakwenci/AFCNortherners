@@ -2781,7 +2781,7 @@ function htMsg(text, ok) {
     el.innerHTML = text; el.className = 'text-sm ' + (ok ? 'text-green-400' : 'text-red-400');
 }
 document.addEventListener('click', e => {
-    if (e.target.closest('[onclick*="hottake-submit-modal"]')) htOpenedAt = Date.now();
+    if (e.target.closest('[onclick^="openModal(\'hottake-submit-modal\')"]')) htOpenedAt = Date.now();
     const b = e.target.closest('.ht-lane'); if (!b) return;
     htLane = b.dataset.team;
     document.querySelectorAll('.ht-lane').forEach(x => x.setAttribute('aria-checked', x === b ? 'true' : 'false'));
