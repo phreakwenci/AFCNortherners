@@ -1,6 +1,6 @@
 {
  "season": 2026,
- "updated": "2026-12-01T14:42:28+00:00",
+ "updated": "2026-12-02T11:49:53+00:00",
  "source": "nflverse",
  "currentWeek": 13,
  "games": [
@@ -2749,6 +2749,20 @@
    "afcNorth": false
   },
   {
+   "id": "2026_14_KC_CIN",
+   "week": 14,
+   "date": "2026-12-13T18:00:00Z",
+   "away": "KC",
+   "home": "CIN",
+   "awayScore": null,
+   "homeScore": null,
+   "state": "pre",
+   "completed": false,
+   "winner": null,
+   "detail": "",
+   "afcNorth": true
+  },
+  {
    "id": "2026_14_ATL_CLE",
    "week": 14,
    "date": "2026-12-13T18:00:00Z",
@@ -2845,20 +2859,6 @@
    "winner": null,
    "detail": "",
    "afcNorth": false
-  },
-  {
-   "id": "2026_14_KC_CIN",
-   "week": 14,
-   "date": "2026-12-13T21:25:00Z",
-   "away": "KC",
-   "home": "CIN",
-   "awayScore": null,
-   "homeScore": null,
-   "state": "pre",
-   "completed": false,
-   "winner": null,
-   "detail": "",
-   "afcNorth": true
   },
   {
    "id": "2026_14_NYG_SEA",
