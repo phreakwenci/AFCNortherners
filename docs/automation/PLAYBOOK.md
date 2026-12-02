@@ -191,7 +191,7 @@ the site shows those with a "?" until Jan confirms (ticks Verified in Airtable) 
 2. Rebuild and publish `data/picks.json`. No emails unless something is broken.
 
 ## Job: MONDAY NIGHT — did the Playbook data refresh? (check and alert only)
-Runs at midnight Pacific at the end of Monday (Tuesday 12:00 AM PT), after the Sunday-night and Monday-night refresh slots. **Do NOT run or dispatch any workflow.** The
+Runs Tuesday at 12:01 AM Pacific (just after Monday ends), after the Sunday-night and Monday-night refresh slots. **Do NOT run or dispatch any workflow.** The
 point is to find out whether the automatic refresh actually fires, so Jan can diagnose it. Read-only.
 1. Workflow runs: `gh api "repos/phreakwenci/AFCNortherners/actions/workflows/refresh-plays.yml/runs?per_page=20"
    --jq '.workflow_runs[]|"\(.created_at) \(.event) \(.status) \(.conclusion) \(.html_url)"'`. Look for a `schedule` run
