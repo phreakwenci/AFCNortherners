@@ -2,6 +2,7 @@
 // Replaces the old n8n webhooks. Runs on afcnortherners.com/api/*
 //   GET  /api/takes  -> the Active takes from Airtable, sorted by Sort Order
 //   POST /api/vote   -> {id: "rec...", vote: "yes"|"no"}  adds one vote in Airtable
+//   POST /api/submit -> {text, team, website}  saves a fan's take as INACTIVE for review (Active stays unchecked)
 // Needs one secret in Cloudflare: AIRTABLE_TOKEN (an Airtable token with
 // data.records:read + data.records:write on the AFC Northerners base only).
 
@@ -81,6 +82,32 @@ async function handleVote(req, env) {
   return json(req, { ok: true, yes: vote === 'yes' ? next : rec.fields[F.yes] || 0, no: vote === 'no' ? next : rec.fields[F.no] || 0 });
 }
 
+const LANES = ['Browns', 'Steelers', 'Bengals', 'Ravens', 'All'];
+async function handleSubmit(req, env) {
+  let body;
+  try { body = await req.json(); } catch { return json(req, { error: 'bad json' }, 400); }
+  if (body && body.website) return json(req, { ok: true });                 // honeypot: bots fill this in, say "ok" and drop it
+  const text = String((body && body.text) || '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim();
+  const team = body && body.team;
+  if (text.length < 10 || text.length > 300 || !LANES.includes(team) || /https?:\/\//i.test(text)) {
+    return json(req, { error: 'bad take' }, 400);
+  }
+  // Best-effort limit: 3 submissions per IP per day.
+  const ip = req.headers.get('CF-Connecting-IP') || 'unknown';
+  const cache = caches.default;
+  const key = new Request(`https://submits.internal/${ip}`);
+  const hit = await cache.match(key);
+  const n = hit ? parseInt(await hit.text(), 10) || 0 : 0;
+  if (n >= 3) return json(req, { error: 'too many' }, 429);
+  const r = await at(env, API, {
+    method: 'POST',
+    body: JSON.stringify({ fields: { [F.text]: text, [F.team]: team } }),   // Active left unchecked: Jan/Claude review first
+  });
+  if (!r.ok) return json(req, { error: 'save failed' }, 502);
+  await cache.put(key, new Response(String(n + 1), { headers: { 'Cache-Control': 'max-age=86400' } }));
+  return json(req, { ok: true });
+}
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
@@ -90,6 +117,7 @@ export default {
         return json(req, await listTakes(env), 200, { 'Cache-Control': 'public, max-age=30' });
       }
       if (url.pathname === '/api/vote' && req.method === 'POST') return await handleVote(req, env);
+      if (url.pathname === '/api/submit' && req.method === 'POST') return await handleSubmit(req, env);
       if (url.pathname === '/api/health') return json(req, { ok: true, hasToken: !!env.AIRTABLE_TOKEN });
       return json(req, { error: 'not found' }, 404);
     } catch (e) {

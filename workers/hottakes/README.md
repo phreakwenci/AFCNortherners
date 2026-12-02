@@ -5,6 +5,7 @@ Replaces the old n8n webhooks (the n8n instance `afcnortherners.app.n8n.cloud` w
 - Code: `worker.js`. Worker name: `hottakes`. Route: `afcnortherners.com/api/*` (Cloudflare account on the afcnortherners Gmail).
 - `GET /api/takes` returns the Active rows of Airtable **Hot Takes**, sorted by Sort Order.
 - `POST /api/vote` with `{"id":"rec…","vote":"yes"|"no"}` adds one vote (one per take, per visitor IP, per day).
+- `POST /api/submit` with `{"text","team","website"}` saves a fan take as an inactive row (Active unchecked) for review; 3 per IP per day; honeypot field `website`.
 - `GET /api/health` returns `{"ok":true,"hasToken":true}` when the secret is set.
 - Secret (set in Cloudflare, never in this repo): `AIRTABLE_TOKEN`, an Airtable personal access token with
   `data.records:read` + `data.records:write`, limited to the AFC Northerners base.
