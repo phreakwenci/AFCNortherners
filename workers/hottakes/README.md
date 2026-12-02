@@ -5,11 +5,15 @@ Replaces the old n8n webhooks (the n8n instance `afcnortherners.app.n8n.cloud` w
 - Code: `worker.js`. Worker name: `hottakes`. Route: `afcnortherners.com/api/*` (Cloudflare account on the afcnortherners Gmail).
 - `GET /api/takes` returns the Active rows of Airtable **Hot Takes**, sorted by Sort Order.
 - `POST /api/vote` with `{"id":"rec…","vote":"yes"|"no"}` adds one vote (one per take, per visitor IP, per day).
-- `POST /api/submit` with `{"text","team","website"}`: **auto-moderated**. Clean takes go live (Active) immediately; doubtful ones are saved
-  inactive for Jan/Claude to review; obvious junk (links, emails, phone numbers, spam, all caps) is rejected. 3 per IP per day;
-  honeypot field `website`. At most 12 takes stay Active: the oldest are switched off (never deleted).
-  Checks: rules (links/contact info/spam; sensitive topics such as arrests, injuries, politics and rough language go to review),
-  then Cloudflare **Workers AI** (Llama Guard). If the AI check is not set up or errors, the take goes to review, never live.
+- `POST /api/submit` with `{"text","team","website","elapsed"}`: **auto-moderated**. House rules (Jan): swearing and raunchy are fine;
+  racism, bigotry or hate of any kind is not; no bots.
+  - Goes **live** immediately (Active) when clean, including swearing and raunchy.
+  - **Rejected** (not saved): hate speech (Llama Guard S10) or child sexual exploitation (S4); links, emails, phone numbers, spam, all caps.
+  - Saved **inactive for review**: sweeping claims about a group, accusations/crimes, medical speculation, politics, other AI flags,
+    or the AI check unavailable (never publishes blind).
+  - Bots: must come from afcnortherners.com (Origin header), hidden honeypot field `website`, a human-speed check (`elapsed` ms since the form
+    opened, <1.5s is dropped), 3 submissions per IP per day.
+  - At most 12 takes stay Active: the oldest are switched off (never deleted).
 - `GET /api/health` returns `{"ok":true,"hasToken":true}` when the secret is set.
 - Secret (set in Cloudflare, never in this repo): `AIRTABLE_TOKEN`, an Airtable personal access token with
   `data.records:read` + `data.records:write`, limited to the AFC Northerners base.

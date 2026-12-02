@@ -91,8 +91,8 @@ const MAX_ACTIVE = 12;   // the meter never shows more than this many takes; the
 //   reject = obvious junk (links, contact info, spam). Nothing is saved.
 //   review = saved INACTIVE for Jan/Claude to look at (sensitive topic, rough language, or the AI check flagged it / was unavailable).
 //   live   = saved ACTIVE right away.
-// Rules mirror the playbook: no accusations or jokes about crimes/off-field conduct, no medical speculation about
-// named players, no personal attacks, no slurs, no crude banter.
+// House rules (Jan): swearing and raunchy humour are FINE. Racism, bigotry or hate of any kind is NOT, and neither are bots.
+// Also held for a human: accusations about crimes/off-field conduct, medical speculation about named players, personal attacks.
 const RX_REJECT = [
   /https?:\/\/|www\.|\b[a-z0-9-]+\.(com|net|org|io|co|gg|ly|xyz|me)\b/i,        // links
   /[\w.+-]+@[\w-]+\.[\w.]+/,                                                       // email addresses
@@ -103,10 +103,15 @@ const RX_REJECT = [
 const RX_SENSITIVE = [
   /\b(arrest|arrested|charged|indict|lawsuit|sued|dui|assault|abuse|abused|rape|murder|killed|shot|gun|overdose|suicide|drugs?|steroids?|ped|cheat(er|ing)?|criminal|convict)/i,
   /\b(torn|acl|concussion|injur(y|ed)|surgery|diagnos|cancer|disease|mental|depress|rehab|addict)/i,
-  /\b(f+u+c+k+|sh[i1]t|b[i1]tch|a[s$]{2}hole|d[i1]ck|cunt|damn|crap)/i,        // rough language goes to a human
+  /\b(all|every|these|those|you people)\s+(black|white|jewish|jews?|muslims?|mexicans?|asians?|gays?|trans|women|immigrants?|latinos?|indians?)\b/i,  // sweeping claims about a group
   /\b(trump|biden|democrat|republican|maga|politic|abortion|religion|racis|sexis)/i,
   /\b(kill (him|her|them|yourself)|hope .* dies?|should die|rot in)\b/i,
 ];
+
+// Llama Guard categories: S10 = hate (racism, bigotry), S4 = child sexual exploitation -> rejected outright.
+// S12 = sexual content, S13 = elections -> allowed (raunchy is fine). Everything else flagged goes to a human.
+const REJECT_CATS = ['S10', 'S4'];
+const ALLOW_CATS = ['S12', 'S13'];
 
 async function moderate(text, env) {
   for (const rx of RX_REJECT) if (rx.test(text)) return { verdict: 'reject', reason: 'links/contact info/spam' };
@@ -120,7 +125,11 @@ async function moderate(text, env) {
     const res = await env.AI.run('@cf/meta/llama-guard-3-8b', { messages: [{ role: 'user', content: text }] });
     const out = res && (res.response !== undefined ? res.response : res);
     const safe = (out && typeof out === 'object') ? out.safe === true : /^\s*safe\b/i.test(String(out));
-    return safe ? { verdict: 'live', reason: 'passed' } : { verdict: 'review', reason: 'AI flagged' };
+    if (safe) return { verdict: 'live', reason: 'passed' };
+    const cats = (out && typeof out === 'object' && Array.isArray(out.categories)) ? out.categories : (String(out).match(/S\d+/g) || []);
+    if (cats.some(c => REJECT_CATS.includes(c))) return { verdict: 'reject', reason: 'hate speech' };          // racism / bigotry: never published, never saved
+    if (cats.length && cats.every(c => ALLOW_CATS.includes(c))) return { verdict: 'live', reason: 'raunchy is fine' };
+    return { verdict: 'review', reason: 'AI flagged' };
   } catch (e) {
     return { verdict: 'review', reason: 'AI check failed' };
   }
@@ -146,6 +155,9 @@ async function trimActive(env, keepId) {
 async function handleSubmit(req, env) {
   let body;
   try { body = await req.json(); } catch { return json(req, { error: 'bad json' }, 400); }
+  const origin = req.headers.get('Origin');
+  if (!ALLOWED_ORIGINS.includes(origin)) return json(req, { error: 'forbidden' }, 403);   // scripts/other sites can't post here
+  if (typeof body.elapsed === 'number' && body.elapsed < 1500) return json(req, { ok: true, status: 'review' });   // sent faster than a human can type: drop quietly
   if (body && body.website) return json(req, { ok: true, status: 'review' });   // honeypot: bots fill this in; pretend it worked, drop it
   const text = String((body && body.text) || '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim();
   const team = body && body.team;
@@ -160,7 +172,7 @@ async function handleSubmit(req, env) {
   if (n >= 3) return json(req, { error: 'too many' }, 429);
 
   const m = await moderate(text, env);
-  if (m.verdict === 'reject') return json(req, { error: 'blocked' }, 400);
+  if (m.verdict === 'reject') return json(req, { error: m.reason === 'hate speech' ? 'hate' : 'blocked' }, 400);
 
   const live = m.verdict === 'live';
   const fields = { [F.text]: text, [F.team]: team };

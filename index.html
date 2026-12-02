@@ -2772,6 +2772,7 @@ async function fetchHotTakes() {
 
 // ── Submit a hot take (native form -> /api/submit Worker -> Airtable, saved as inactive for review) ──
 let htLane = null;
+let htOpenedAt = Date.now();
 const HT_SUBMIT = '/api/submit';
 const HT_FORM_FALLBACK = 'https://airtable.com/embed/appnddOLSU3eJWA0M/pagE4gLJGvDtpkp5z/form';
 function htEsc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -2780,6 +2781,7 @@ function htMsg(text, ok) {
     el.innerHTML = text; el.className = 'text-sm ' + (ok ? 'text-green-400' : 'text-red-400');
 }
 document.addEventListener('click', e => {
+    if (e.target.closest('[onclick*="hottake-submit-modal"]')) htOpenedAt = Date.now();
     const b = e.target.closest('.ht-lane'); if (!b) return;
     htLane = b.dataset.team;
     document.querySelectorAll('.ht-lane').forEach(x => x.setAttribute('aria-checked', x === b ? 'true' : 'false'));
@@ -2797,9 +2799,10 @@ async function htSubmit(ev) {
     btn.disabled = true; btn.textContent = 'SENDING…';
     try {
         const r = await fetch(HT_SUBMIT, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ text, team: htLane, website: document.getElementById('ht-hp').value }) });
+            body: JSON.stringify({ text, team: htLane, website: document.getElementById('ht-hp').value, elapsed: Date.now() - htOpenedAt }) });
         const d = await r.json().catch(() => ({}));
         if (r.status === 429) throw new Error('You have sent a few already today. Try again tomorrow!');
+        if (r.status === 400 && d.error === 'hate') throw new Error('We keep it free of racism and bigotry here. Reword it and try again.');
         if (r.status === 400 && d.error === 'blocked') throw new Error('No links, emails, phone numbers or all-caps shouting, please. Reword it and try again.');
         if (!r.ok || !d.ok) throw new Error(d.error === 'bad take' ? 'That one did not look right. Try rewording it.' : 'x');
         document.getElementById('ht-form').reset(); htLane = null;
