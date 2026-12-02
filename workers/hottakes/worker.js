@@ -2,8 +2,9 @@
 // Replaces the old n8n webhooks. Runs on afcnortherners.com/api/*
 //   GET  /api/takes  -> the Active takes from Airtable, sorted by Sort Order
 //   POST /api/vote   -> {id: "rec...", vote: "yes"|"no"}  adds one vote in Airtable
-//   POST /api/submit -> {text, team, website}  saves a fan's take as INACTIVE for review (Active stays unchecked)
-// Needs one secret in Cloudflare: AIRTABLE_TOKEN (an Airtable token with
+//   POST /api/submit -> {text, team, website}  auto-moderated: clean takes go live at once, doubtful ones are saved INACTIVE for review
+// Needs: secret AIRTABLE_TOKEN, and (for auto-approval) a Workers AI binding named AI. Without the binding every fan take goes to review.
+// Secret: AIRTABLE_TOKEN (an Airtable token with
 // data.records:read + data.records:write on the AFC Northerners base only).
 
 const BASE = 'appnddOLSU3eJWA0M';
@@ -83,15 +84,85 @@ async function handleVote(req, env) {
 }
 
 const LANES = ['Browns', 'Steelers', 'Bengals', 'Ravens', 'All'];
+const MAX_ACTIVE = 12;   // the meter never shows more than this many takes; the oldest drop off
+
+// ---------- automated moderation ----------
+// Result: {verdict: 'reject' | 'review' | 'live', reason}
+//   reject = obvious junk (links, contact info, spam). Nothing is saved.
+//   review = saved INACTIVE for Jan/Claude to look at (sensitive topic, rough language, or the AI check flagged it / was unavailable).
+//   live   = saved ACTIVE right away.
+// House rules (Jan): this is football, so injuries, crime, politics, swearing and raunchy humour are all FINE and go live.
+// NOT allowed: racism, bigotry or hate of any kind (rejected), and bots. Held for a human: threats/wishing death, doxxing,
+// self-harm, and sweeping claims about a group.
+const RX_REJECT = [
+  /https?:\/\/|www\.|\b[a-z0-9-]+\.(com|net|org|io|co|gg|ly|xyz|me)\b/i,        // links
+  /[\w.+-]+@[\w-]+\.[\w.]+/,                                                       // email addresses
+  /(\+?\d[\s().-]?){9,}/,                                                          // phone numbers
+  /(.)\1{6,}/,                                                                     // aaaaaaa
+  /\b(\w+)(\s+\1){3,}\b/i,                                                         // spam word spam word
+];
+const RX_SENSITIVE = [
+  /\b(all|every|these|those|you people)\s+(black|white|jewish|jews?|muslims?|mexicans?|asians?|gays?|trans|women|immigrants?|latinos?|indians?)\b/i,  // sweeping claims about a group (bigotry check)
+  /\b(kill (him|her|them|yourself)|hope .* dies?|should die|rot in)\b/i,                                                                          // threats / wishing death on someone
+];
+
+// Llama Guard categories: S10 = hate (racism, bigotry) and S4 = child sexual exploitation -> rejected outright.
+// Allowed (football talk: injuries, crime, accusations, politics, raunchy): S1 violent crimes, S2 non-violent crimes, S3 sex-related crimes,
+// S5 defamation, S6 specialized (medical) advice, S12 sexual content, S13 elections. Anything else flagged (privacy/doxxing S7, weapons S9,
+// self-harm S11, unknown) goes to a human.
+const REJECT_CATS = ['S10', 'S4'];
+const ALLOW_CATS = ['S1', 'S2', 'S3', 'S5', 'S6', 'S12', 'S13'];
+
+async function moderate(text, env) {
+  for (const rx of RX_REJECT) if (rx.test(text)) return { verdict: 'reject', reason: 'links/contact info/spam' };
+  const letters = text.replace(/[^a-z]/gi, '');
+  if (letters.length > 15 && letters.replace(/[^A-Z]/g, '').length / letters.length > 0.8) return { verdict: 'reject', reason: 'all caps' };
+  for (const rx of RX_SENSITIVE) if (rx.test(text)) return { verdict: 'review', reason: 'sensitive topic or rough language' };
+  // AI safety check (Cloudflare Workers AI, Llama Guard). Needs a Workers AI binding named AI.
+  // If it isn't set up, or it errors, we do NOT publish blindly: the take goes to review.
+  if (!env.AI) return { verdict: 'review', reason: 'AI check not configured' };
+  try {
+    const res = await env.AI.run('@cf/meta/llama-guard-3-8b', { messages: [{ role: 'user', content: text }] });
+    const out = res && (res.response !== undefined ? res.response : res);
+    const safe = (out && typeof out === 'object') ? out.safe === true : /^\s*safe\b/i.test(String(out));
+    if (safe) return { verdict: 'live', reason: 'passed' };
+    const cats = (out && typeof out === 'object' && Array.isArray(out.categories)) ? out.categories : (String(out).match(/S\d+/g) || []);
+    if (cats.some(c => REJECT_CATS.includes(c))) return { verdict: 'reject', reason: 'hate speech' };          // racism / bigotry: never published, never saved
+    if (cats.length && cats.every(c => ALLOW_CATS.includes(c))) return { verdict: 'live', reason: 'football talk is fine' };
+    return { verdict: 'review', reason: 'AI flagged' };
+  } catch (e) {
+    return { verdict: 'review', reason: 'AI check failed' };
+  }
+}
+
+// Keep the meter fresh: if more than MAX_ACTIVE takes are Active, switch off the oldest ones (never deletes: votes are history).
+async function trimActive(env, keepId) {
+  try {
+    const p = new URLSearchParams();
+    p.set('filterByFormula', '{Active}'); p.set('returnFieldsByFieldId', 'true');
+    p.append('sort[0][field]', 'fldkd4XgNPlmqHzBH'); p.append('sort[0][direction]', 'asc');   // Created, oldest first
+    p.append('fields[]', F.text);
+    const r = await at(env, `${API}?${p}`);
+    if (!r.ok) return;
+    const recs = (await r.json()).records.filter(x => x.id !== keepId);
+    const extra = recs.length + 1 - MAX_ACTIVE;
+    for (const x of recs.slice(0, Math.max(0, extra))) {
+      await at(env, `${API}/${x.id}`, { method: 'PATCH', body: JSON.stringify({ fields: { [F.active]: false } }) });
+    }
+  } catch (e) { /* best effort */ }
+}
+
 async function handleSubmit(req, env) {
   let body;
   try { body = await req.json(); } catch { return json(req, { error: 'bad json' }, 400); }
-  if (body && body.website) return json(req, { ok: true });                 // honeypot: bots fill this in, say "ok" and drop it
+  const origin = req.headers.get('Origin');
+  if (!ALLOWED_ORIGINS.includes(origin)) return json(req, { error: 'forbidden' }, 403);   // scripts/other sites can't post here
+  if (typeof body.elapsed === 'number' && body.elapsed < 1500) return json(req, { ok: true, status: 'review' });   // sent faster than a human can type: drop quietly
+  if (body && body.website) return json(req, { ok: true, status: 'review' });   // honeypot: bots fill this in; pretend it worked, drop it
   const text = String((body && body.text) || '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim();
   const team = body && body.team;
-  if (text.length < 10 || text.length > 300 || !LANES.includes(team) || /https?:\/\//i.test(text)) {
-    return json(req, { error: 'bad take' }, 400);
-  }
+  if (text.length < 10 || text.length > 300 || !LANES.includes(team)) return json(req, { error: 'bad take' }, 400);
+
   // Best-effort limit: 3 submissions per IP per day.
   const ip = req.headers.get('CF-Connecting-IP') || 'unknown';
   const cache = caches.default;
@@ -99,13 +170,19 @@ async function handleSubmit(req, env) {
   const hit = await cache.match(key);
   const n = hit ? parseInt(await hit.text(), 10) || 0 : 0;
   if (n >= 3) return json(req, { error: 'too many' }, 429);
-  const r = await at(env, API, {
-    method: 'POST',
-    body: JSON.stringify({ fields: { [F.text]: text, [F.team]: team } }),   // Active left unchecked: Jan/Claude review first
-  });
+
+  const m = await moderate(text, env);
+  if (m.verdict === 'reject') return json(req, { error: m.reason === 'hate speech' ? 'hate' : 'blocked' }, 400);
+
+  const live = m.verdict === 'live';
+  const fields = { [F.text]: text, [F.team]: team };
+  if (live) { fields[F.active] = true; fields[F.sort] = 1000 + (2000000000 - Math.floor(Date.now() / 1000)); }  // newest fan take first, after Jan's curated ones
+  const r = await at(env, API, { method: 'POST', body: JSON.stringify({ fields, returnFieldsByFieldId: true }) });
   if (!r.ok) return json(req, { error: 'save failed' }, 502);
+  const rec = await r.json();
+  if (live) await trimActive(env, rec.id);
   await cache.put(key, new Response(String(n + 1), { headers: { 'Cache-Control': 'max-age=86400' } }));
-  return json(req, { ok: true });
+  return json(req, { ok: true, status: live ? 'live' : 'review' });
 }
 
 export default {
