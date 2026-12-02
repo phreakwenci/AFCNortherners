@@ -45,6 +45,12 @@ Humans: edit this file to change how the jobs behave.
 - **Team codes:** ESPN abbreviations everywhere (BAL CIN CLE PIT, JAX, LAR, WSH…).
 - **Email voice:** short bar-talk. Open "Hello AFC Northerners," and sign off
   "Your friendly AI assistant, on behalf of AFC Northerners". Send from afcnortherners@gmail.com.
+- **Time zones:** Quote times to Jan in Pacific. Pacific is UTC-8 (PST) from the first Sunday in November to the second Sunday
+  in March, and UTC-7 (PDT) the rest of the year. Convert from UTC with the right offset for that date, and double-check
+  before writing "AM/PM PT" in any message (e.g. 19:24 UTC on Nov 20 = 11:24 AM PST).
+- **Dates and weekdays:** never work out a weekday in your head. Run `date -d YYYY-MM-DD +%A` (convert game times from UTC to
+  Pacific first) before writing "Thursday", "Friday", "Sunday" etc. in any message or Notion field. (Mistake to avoid: DEN @ PIT on
+  2026-11-27 is a FRIDAY, not Thanksgiving Thursday.)
 - **Honesty rule:** if a source is missing (no transcript yet, connector down, ESPN data stale), skip that part and
   say so in the note to Jan. Never invent picks, quotes, stats or takes.
 - **Sending rule:** emails to the six hosts are pre-approved for the jobs below. The 6-Pack Friday newsletter to
@@ -73,6 +79,11 @@ the site shows those with a "?" until Jan confirms (ticks Verified in Airtable) 
 
 ## Job: WEDNESDAY — show recap + takes & picks email
 1. Find last night's show in `transcripts/` (newest file). If absent, skip 2–3 and note it.
+   **Homepage hero:** the hero video (`data/hero.json`) must be the newest recap. Recaps usually go up Wednesday between
+   ~9:30 and ~11:50 AM PT, *after* the early workflow runs, so the site can lag. Check `data/hero.json` against the newest
+   upload (`transcripts/index.json`, or search the channel). If the newest recap isn't in `hero.json` yet, run the
+   "Update site data" workflow (dispatch as in the TUESDAY job), re-check, and if it still isn't there say so in the note
+   to Jan with the video link instead of leaving the site on last week's recap silently.
 2. **On-air picks:** log every winner/score prediction a host made on an AFC North game as an Airtable Weekly Picks record:
    Source=On-air, Verified unchecked, Result=Pending, Episode=YouTube URL, Quote=the transcript lines (with timestamps)
    it came from, Entry="Wk<N> — <Host> — <Game>". Only log when the speaker is reasonably clear. Never overwrite Email rows.
@@ -89,6 +100,9 @@ the site shows those with a "?" until Jan confirms (ticks Verified in Airtable) 
    - Keep the meter fresh: afterwards no more than 8 takes may be Active. Uncheck Active on the oldest first (never
      delete — votes are history). Skip a take if an Active or recent one already says the same thing.
    - List the takes you added in the note to Jan (step 6) so a bad one can be unticked in Airtable in seconds.
+   - Then rewrite `data/hot-takes.json` (the site's backup copy of the Active takes: `{"updated", "note", "takes": [{id, text, yes, no}]}`)
+     from Airtable and publish it. Takes and votes normally go through the Cloudflare Worker at `afcnortherners.com/api/*`
+     (`workers/hottakes/`); n8n is retired.
    - **Fan submissions:** fans suggest takes through the site's Submit Your Hot Take form, which creates rows in the
      same Hot Takes table with **Active unchecked, no Sort Order, and 0/blank votes** (anything with Active unchecked and a
      `createdTime` since the last Wednesday that you didn't create yourself). Review them each Wednesday:
@@ -179,6 +193,13 @@ the site shows those with a "?" until Jan confirms (ticks Verified in Airtable) 
 ## Job: TUESDAY — grade the week
 1. Using `data/schedule.json`, set Result (Correct/Wrong/Tie) on every Pending Airtable Weekly Picks record whose game is final.
 2. Rebuild and publish `data/picks.json`.
+2b. **Check the live site shows the finished week** (the site is what Jan's audience sees, so verify it, don't assume):
+   fetch `https://afcnortherners.com/data/schedule.json` (add `?x=<random>` to skip caches) and confirm every AFC North game
+   of the week has `completed: true` with scores, and `data/standings.json` `updated` is newer than the last final whistle.
+   If not, run the "Update site data" workflow (`gh api -X POST repos/phreakwenci/AFCNortherners/actions/workflows/update-data.yml/dispatches -f ref=main`)
+   and re-check after ~2 minutes. If the dispatch is refused, tell Jan to press **Run workflow** on the Actions tab.
+   Then look at `https://afcnortherners.com/season.html` in a browser (Playwright; only afcnortherners.com is reachable, so abort other hosts)
+   and confirm the leaderboard text matches what you just graded. Mention any mismatch in the prep note.
 3. Email Jan a 5-line prep note for tonight's show: this week's pick standings (who went 3-0, who went 0-3), the season
    leaderboard top/bottom, and any unverified on-air picks still waiting for a check.
    Add a **"Hot Take Meter — read these on air"** block: for each Active take, its Fire % and vote count (Yes Votes vs
