@@ -190,6 +190,23 @@ the site shows those with a "?" until Jan confirms (ticks Verified in Airtable) 
 1. Log any pick replies received before each game's kickoff (Sunday early games kick off 10 AM PT).
 2. Rebuild and publish `data/picks.json`. No emails unless something is broken.
 
+## Job: MONDAY NIGHT — did the Playbook data refresh? (check and alert only)
+Runs Monday 11:45 PM PT, after the Sunday-night and Monday-night refresh slots. **Do NOT run or dispatch any workflow.** The
+point is to find out whether the automatic refresh actually fires, so Jan can diagnose it. Read-only.
+1. Workflow runs: `gh api "repos/phreakwenci/AFCNortherners/actions/workflows/refresh-plays.yml/runs?per_page=20"
+   --jq '.workflow_runs[]|"\(.created_at) \(.event) \(.status) \(.conclusion) \(.html_url)"'`. Look for a `schedule` run
+   in the last 26 hours (the Mon 06:47 UTC and daily 14:17 UTC slots, which are Sun 10:47 PM PT and Mon 6:17 AM PT) and for the
+   Tue 06:47 UTC slot (Mon 10:47 PM PT) that should have fired about an hour ago. Note each run's conclusion.
+2. Data: fetch `https://afcnortherners.com/data/plays/2026/index.json` (add `?x=<random>`) and `.../data/schedule.json`.
+   List every game in `schedule.json` with `completed: true` this week that is missing from the plays index `games`
+   (match on `<season>_<week>_<AWAY>_<HOME>`). Also note `builtAt`.
+3. If the scheduled run is present and succeeded and no completed game is missing: do nothing, no email.
+4. Otherwise email **Jan only** (afcnortherners@gmail.com), subject "Playbook refresh did NOT run — needs a look", with: which
+   slots fired or didn't (times in PT), each run's conclusion and link, the `builtAt` time, and the missing games (flag AFC North
+   ones). Add a one-line guess at the cause (no scheduled runs at all = GitHub skipped the cron; run failed = open the run log;
+   run succeeded but games missing = nflverse data lag). Do not fix it: Jan wants the failure to be visible so it can be diagnosed.
+   The TUESDAY job still repairs the data before the show so the page is right on air.
+
 ## Job: TUESDAY — grade the week
 1. Using `data/schedule.json`, set Result (Correct/Wrong/Tie) on every Pending Airtable Weekly Picks record whose game is final.
 2. Rebuild and publish `data/picks.json`.
