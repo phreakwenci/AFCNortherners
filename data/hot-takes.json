@@ -1,34 +1,64 @@
 {
- "updated": "2026-12-01T22:47:05+00:00",
+ "updated": "2026-12-03T18:49:21+00:00",
  "note": "Backup copy of the Active Hot Takes. The site reads /api/takes first; this file is only used if that is down.",
  "takes": [
   {
    "id": "recc22qZHTSQU7Jbs",
    "text": "The Steelers are better off with Mason Rudolph than Aaron Rodgers at quarterback.",
-   "yes": 0,
+   "yes": 1,
    "no": 0
   },
   {
    "id": "recKME5qxbWRcyLtC",
    "text": "The Ravens' season is over.",
-   "yes": 0,
+   "yes": 1,
    "no": 0
   },
   {
    "id": "recbk3sTLVnNQuDbh",
    "text": "The Bengals' run defense will get them knocked out of the playoffs.",
-   "yes": 0,
+   "yes": 1,
    "no": 0
   },
   {
    "id": "recRmyNFKOLJW4XYB",
    "text": "The Browns are the most unpredictable team in the NFL.",
-   "yes": 0,
+   "yes": 1,
    "no": 0
   },
   {
    "id": "recm6ofqkcHKfc2hZ",
    "text": "Nobody is the best team in the NFL until the playoffs.",
+   "yes": 0,
+   "no": 1
+  },
+  {
+   "id": "recn4hCSyYTEvuTnR",
+   "text": "The Bengals beat the Browns in Cleveland on Sunday.",
+   "yes": 0,
+   "no": 0
+  },
+  {
+   "id": "recmvXvxUADQYOvJh",
+   "text": "The Bengals are the best team in the AFC North right now.",
+   "yes": 0,
+   "no": 0
+  },
+  {
+   "id": "recPsBbGxAV1WLiCk",
+   "text": "The Texans beat the Steelers on Sunday night.",
+   "yes": 0,
+   "no": 0
+  },
+  {
+   "id": "recquKhsTQBMEHunE",
+   "text": "Shedeur Sanders is the Browns' quarterback of the future.",
+   "yes": 0,
+   "no": 0
+  },
+  {
+   "id": "recazkAPSux9Hxl1G",
+   "text": "Cleveland in the rain is a house of horrors for Joe Burrow.",
    "yes": 0,
    "no": 0
   }
