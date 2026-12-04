@@ -1,6 +1,6 @@
 {
  "season": 2026,
- "updated": "2026-12-03T15:53:42+00:00",
+ "updated": "2026-12-04T13:08:17+00:00",
  "source": "nflverse",
  "currentWeek": 13,
  "games": [
@@ -2516,12 +2516,12 @@
    "date": "2026-12-04T01:15:00Z",
    "away": "KC",
    "home": "LAR",
-   "awayScore": null,
-   "homeScore": null,
-   "state": "pre",
-   "completed": false,
-   "winner": null,
-   "detail": "",
+   "awayScore": 17,
+   "homeScore": 10,
+   "state": "post",
+   "completed": true,
+   "winner": "KC",
+   "detail": "Final",
    "afcNorth": false
   },
   {

@@ -1,6 +1,6 @@
 {
  "draftYear": 2027,
- "updated": "2026-12-03T15:53:42+00:00",
+ "updated": "2026-12-04T13:08:17+00:00",
  "projected": true,
  "note": "If the season ended today. Tiebreakers approximate.",
  "order": [
@@ -146,17 +146,17 @@
   },
   {
    "pick": 21,
+   "abbr": "LAR",
+   "team": "Los Angeles Rams",
+   "record": "7-5",
+   "afcNorth": false
+  },
+  {
+   "pick": 22,
    "abbr": "PIT",
    "team": "Pittsburgh Steelers",
    "record": "7-4",
    "afcNorth": true
-  },
-  {
-   "pick": 22,
-   "abbr": "LAR",
-   "team": "Los Angeles Rams",
-   "record": "7-4",
-   "afcNorth": false
   },
   {
    "pick": 23,
@@ -195,16 +195,16 @@
   },
   {
    "pick": 28,
-   "abbr": "KC",
-   "team": "Kansas City Chiefs",
+   "abbr": "JAX",
+   "team": "Jacksonville Jaguars",
    "record": "8-3",
    "afcNorth": false
   },
   {
    "pick": 29,
-   "abbr": "JAX",
-   "team": "Jacksonville Jaguars",
-   "record": "8-3",
+   "abbr": "KC",
+   "team": "Kansas City Chiefs",
+   "record": "9-3",
    "afcNorth": false
   },
   {
