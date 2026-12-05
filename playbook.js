@@ -1256,3 +1256,13 @@
     (function go(){ if (apply(c) || ++tries > 25) return; setTimeout(go, 250); })();   // data loads lazily, so wait for it
   });
 })();
+
+
+/* guide: one-time "pop" the first time it scrolls into view, so people notice it */
+(function(){
+  var g = document.getElementById('pb-guide'); if (!g || !('IntersectionObserver' in window)) return;
+  var io = new IntersectionObserver(function(es){
+    es.forEach(function(e){ if (e.isIntersecting){ g.classList.add('pb-pop'); io.disconnect(); } });
+  }, { threshold:0.6 });
+  io.observe(g);
+})();
