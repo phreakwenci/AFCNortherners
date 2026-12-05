@@ -1211,3 +1211,58 @@
     io.observe(root);
   } else { start(); }
 })();
+
+
+/* ---------- how-to guide: "try one" buttons set up a real search ---------- */
+(function(){
+  var TRIES = {
+    'cin-deep':  { team:'CIN', side:'off', tags:['Deep shot'] },
+    'cle-2min':  { team:'CLE', side:'off', clock:'2min' },
+    'pit-sack':  { team:'PIT', side:'all', types:['Sack'] },
+    'bal-blitz': { team:'BAL', side:'off', tags:['Blitzed'] }
+  };
+  function el(id){ return document.getElementById(id); }
+  function fire(node, type){ node.dispatchEvent(new Event(type, { bubbles:true })); }
+  function clickChip(boxId, label, wantOn){
+    var box = el(boxId); if (!box) return;
+    Array.prototype.forEach.call(box.querySelectorAll('button'), function(b){
+      var on = b.getAttribute('aria-pressed') === 'true';
+      if (b.textContent.trim() === label ? !on : (wantOn === 'only' && on)) b.click();
+    });
+  }
+  function apply(c){
+    var team = el('pb-team'); if (!team || !team.options.length) return false;
+    // start from a clean slate, then set the lane
+    var reset = el('pb-reset'); if (reset) reset.click();
+    team.value = c.team; fire(team, 'change');
+    Array.prototype.forEach.call(el('pb-side').children, function(b){ if (b.dataset.v === c.side) b.click(); });
+    if (c.clock){ el('pb-clock').value = c.clock; fire(el('pb-clock'), 'change'); }
+    (c.types || []).forEach(function(l){ clickChip('pb-fty', l); });
+    (c.tags || []).forEach(function(l){ clickChip('pb-ftag', l); });
+    var box = el('pb-filtersBox'); if (box) box.open = true;
+    setTimeout(function(){
+      var list = el('pb-rows'); if (!list) return;
+      var first = list.querySelector('.pb-row');
+      list.scrollIntoView({ behavior:'smooth', block:'start' });
+      if (first) first.click();
+    }, 350);
+    return true;
+  }
+  document.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('.pb-try') : null; if (!b) return;
+    var c = TRIES[b.dataset.try]; if (!c) return;
+    var real = el('pb-tab-real'); if (real && real.getAttribute('aria-selected') !== 'true') real.click();
+    var tries = 0;
+    (function go(){ if (apply(c) || ++tries > 25) return; setTimeout(go, 250); })();   // data loads lazily, so wait for it
+  });
+})();
+
+
+/* guide: one-time "pop" the first time it scrolls into view, so people notice it */
+(function(){
+  var g = document.getElementById('pb-guide'); if (!g || !('IntersectionObserver' in window)) return;
+  var io = new IntersectionObserver(function(es){
+    es.forEach(function(e){ if (e.isIntersecting){ g.classList.add('pb-pop'); io.disconnect(); } });
+  }, { threshold:0.6 });
+  io.observe(g);
+})();

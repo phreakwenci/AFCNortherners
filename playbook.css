@@ -1,7 +1,7 @@
 /* Play Breakdown — mounted inside the homepage's Playbook section.
    Everything is scoped under #pb / .pb-* so it can't collide with Tailwind
    or the rest of index.html. */
-#pb, .pb-tabs{
+#pb, .pb-tabs, .pb-guide{
   --pb-panel:#141417; --pb-panel-2:#1b1b20; --pb-line:#2a2a31;
   --pb-fg:#f2f2f4; --pb-muted:#a0a0ac; --pb-faint:#71717d;
   --pb-accent:#FFB612; --pb-good:#22c55e; --pb-bad:#ef4444;
@@ -156,3 +156,107 @@ html.pb-overlay .pb-zoom, html.pb-overlay .pb-ink{opacity:0;transition:opacity .
 html.pb-overlay .pb-canvas-wrap:hover .pb-zoom, html.pb-overlay .pb-canvas-wrap:hover .pb-ink,
 html.pb-overlay .pb-zoom:focus-within, html.pb-overlay .pb-ink:focus-within,
 html.pb-overlay #pb.pb-inking .pb-ink{opacity:1}
+
+
+/* ---------- how-to guide ---------- */
+.pb-guide{max-width:1180px;margin:0 auto 18px;background:var(--pb-panel);border:1px solid var(--pb-line);border-radius:12px;color:var(--pb-fg);font-family:var(--pb-body)}
+.pb-guide>summary{list-style:none;cursor:pointer;padding:12px 16px;display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.05rem}
+.pb-guide>summary::-webkit-details-marker{display:none}
+.pb-guide>summary:hover{color:var(--pb-accent)}
+.pb-guide>summary:focus-visible{outline:2px solid var(--pb-accent);outline-offset:2px;border-radius:12px}
+.pb-guide-badge{background:var(--pb-accent);color:#111;border-radius:999px;padding:2px 10px;font-size:.75rem;letter-spacing:.08em;font-weight:800}
+.pb-guide-chev{margin-left:auto;transition:transform .15s}
+.pb-guide[open] .pb-guide-chev{transform:rotate(180deg)}
+.pb-guide-body{padding:2px 16px 16px;border-top:1px solid var(--pb-line)}
+.pb-guide-lead{margin:12px 0 14px;color:var(--pb-muted);font-size:1.02rem}
+.pb-guide-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px}
+.pb-guide-steps li{display:flex;gap:12px;align-items:flex-start;background:var(--pb-panel-2);border:1px solid var(--pb-line);border-radius:10px;padding:12px;line-height:1.45;font-size:.95rem;color:var(--pb-muted)}
+.pb-guide-steps li b{color:var(--pb-fg)}
+.pb-guide-steps li i{font-style:normal;color:var(--pb-accent);font-weight:700}
+.pb-gn{flex:0 0 auto;width:28px;height:28px;border-radius:50%;background:var(--pb-accent);color:#111;font-family:var(--pb-display);display:flex;align-items:center;justify-content:center;font-size:1rem}
+.pb-guide-try{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 4px}
+.pb-guide-trylbl{color:var(--pb-muted);font-weight:700;margin-right:4px}
+.pb-try{background:var(--pb-panel-2);border:1px solid var(--pb-line);color:var(--pb-fg);border-radius:999px;padding:8px 14px;font-weight:700;font-size:.92rem;cursor:pointer;min-height:40px}
+.pb-try:hover{border-color:var(--pb-accent);color:var(--pb-accent)}
+.pb-try:focus-visible{outline:2px solid var(--pb-accent);outline-offset:2px}
+.pb-guide-keys,.pb-guide-fine{margin:12px 0 0;font-size:.88rem;color:var(--pb-muted);line-height:1.7}
+.pb-guide-fine{color:var(--pb-faint);font-size:.82rem}
+.pb-guide kbd{display:inline-block;background:#0c0c0f;border:1px solid var(--pb-line);border-bottom-width:2px;border-radius:5px;padding:0 6px;font-family:var(--pb-mono);font-size:.8rem;color:var(--pb-fg)}
+@media (max-width:640px){.pb-guide-steps{grid-template-columns:1fr}}
+
+/* ---------- guide: animated, all four AFC North colors ---------- */
+@property --pb-a { syntax:'<angle>'; initial-value:0deg; inherits:false; }
+@keyframes pb-spin { to { --pb-a:360deg; } }
+@keyframes pb-glow {
+  0%,100% { box-shadow:0 0 0 0 rgba(255,60,0,.55), 0 0 18px rgba(255,60,0,.35); }
+  25%     { box-shadow:0 0 0 6px rgba(158,124,244,0), 0 0 18px rgba(158,124,244,.45); }
+  50%     { box-shadow:0 0 0 0 rgba(255,182,18,.55), 0 0 18px rgba(255,182,18,.4); }
+  75%     { box-shadow:0 0 0 6px rgba(251,79,20,0), 0 0 18px rgba(251,79,20,.45); }
+}
+@keyframes pb-bob { 0%,100% { transform:translateY(0); } 50% { transform:translateY(5px); } }
+@keyframes pb-shine { 0% { transform:translateX(-120%) skewX(-20deg); } 55%,100% { transform:translateX(320%) skewX(-20deg); } }
+@keyframes pb-route { 0% { stroke-dashoffset:260; opacity:1; } 55% { stroke-dashoffset:0; opacity:1; } 85% { stroke-dashoffset:0; opacity:1; } 100% { stroke-dashoffset:0; opacity:0; } }
+@keyframes pb-pop { 0% { transform:scale(1); } 30% { transform:scale(1.025); } 60% { transform:scale(.995); } 100% { transform:scale(1); } }
+
+.pb-guide{
+  --pb-accent:#f2f2f4; position:relative; overflow:hidden; border:2px solid transparent;
+  background:linear-gradient(var(--pb-panel),var(--pb-panel)) padding-box,
+             conic-gradient(from var(--pb-a),#FF3C00,#9E7CF4,#FFB612,#FB4F14,#FF3C00) border-box;
+  animation:pb-spin 5s linear infinite, pb-glow 4s ease-in-out infinite;
+}
+.pb-guide.pb-pop{animation:pb-spin 5s linear infinite, pb-glow 4s ease-in-out infinite, pb-pop .9s ease-out 1}
+.pb-guide>summary{position:relative;overflow:hidden}
+.pb-guide>summary::after{content:"";position:absolute;top:0;bottom:0;left:0;width:22%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.12),transparent);animation:pb-shine 3.6s ease-in-out infinite;pointer-events:none}
+.pb-guide>summary:hover{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.pb-guide-badge{background:#fff;color:#111;position:relative;animation:pb-glow 2.4s ease-in-out infinite}
+.pb-guide-route{margin-left:auto;display:block;width:150px;height:34px;flex:0 0 auto}
+.pb-guide-route .rt{fill:none;stroke-width:3;stroke-linecap:round;stroke-dasharray:260;animation:pb-route 3.4s ease-in-out infinite}
+.pb-guide-route .rt1{stroke:#FF3C00}.pb-guide-route .rt2{stroke:#9E7CF4;animation-delay:.25s}
+.pb-guide-route .xo{fill:#a0a0ac;font:700 11px var(--pb-mono)}
+.pb-guide-chev{margin-left:0;display:inline-block;animation:pb-bob 1.4s ease-in-out 6}
+.pb-guide[open] .pb-guide-chev{animation:none}
+.pb-guide-steps li i{color:#fff}
+.pb-gn{color:#fff;border:0}
+.pb-guide-steps li:nth-child(4n+1) .pb-gn{background:#FF3C00}
+.pb-guide-steps li:nth-child(4n+2) .pb-gn{background:#9E7CF4}
+.pb-guide-steps li:nth-child(4n+3) .pb-gn{background:#FFB612;color:#111}
+.pb-guide-steps li:nth-child(4n+4) .pb-gn{background:#FB4F14}
+.pb-try:hover{border-color:#fff;color:#fff;transform:translateY(-1px)}
+@media (max-width:640px){.pb-guide-route{width:84px}}
+@media (prefers-reduced-motion:reduce){
+  .pb-guide,.pb-guide.pb-pop,.pb-guide-badge,.pb-guide>summary::after,.pb-guide-chev,.pb-guide-route .rt{animation:none!important}
+  .pb-guide-route .rt{stroke-dashoffset:0}
+}
+
+/* ---------- the "NEW HERE?" button rams the "Take the 60-second tour" text ---------- */
+@keyframes pb-ram {
+  0%,16%  { transform:translateX(-10px) scale(.96); }
+  30%     { transform:translateX(0) scale(1); }
+  34%     { transform:translateX(4px) scale(.94,1.03); }
+  52%     { transform:translateX(7px) scale(.95,1.02); }
+  66%     { transform:translateX(-3px) scale(1.02); }
+  82%,100%{ transform:translateX(-10px) scale(.96); }
+}
+@keyframes pb-labelhit {
+  0%,29%  { transform:translateX(0); }
+  33%     { transform:translateX(7px); }
+  52%     { transform:translateX(10px); }
+  64%     { transform:translateX(-2px); }
+  76%,100%{ transform:translateX(0); }
+}
+@keyframes pb-spark {
+  0%,29%  { transform:scale(0) rotate(0); opacity:0; }
+  33%     { transform:scale(1.3) rotate(15deg); opacity:1; }
+  50%     { transform:scale(.8) rotate(-8deg); opacity:.8; }
+  62%,100%{ transform:scale(0); opacity:0; }
+}
+.pb-guide-badge{animation:pb-glow 2.4s ease-in-out infinite, pb-ram 3.4s ease-in-out infinite;transform-origin:left center}
+.pb-guide-badge::after{content:"";position:absolute;right:-13px;top:50%;width:18px;height:18px;margin-top:-9px;background:#FFB612;clip-path:polygon(50% 0,62% 34%,100% 38%,70% 60%,80% 100%,50% 76%,20% 100%,30% 60%,0 38%,38% 34%);transform:scale(0);opacity:0;animation:pb-spark 3.4s ease-out infinite;pointer-events:none}
+.pb-guide-label{display:inline-block;animation:pb-labelhit 3.4s ease-in-out infinite}
+.pb-guide[open] .pb-guide-badge{animation:pb-glow 2.4s ease-in-out infinite}
+.pb-guide[open] .pb-guide-label{animation:none}
+@media (prefers-reduced-motion:reduce){
+  .pb-guide-badge,.pb-guide-badge::after,.pb-guide-label{animation:none!important}
+}
+
+.pb-guide-route{overflow:visible}
