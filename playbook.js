@@ -464,8 +464,10 @@
     function go(a, t, x, y){ a.kf.push([t, clampX(x), clampY(y)]); }
     function at(a, t){ return sample(a.kf, t); }
     // set a keyframe, replacing one that already sits at the same time
-    function put(a, t, x, y){
+    // tHold: stay where he is until then, so a late move never starts back at the snap
+    function put(a, t, x, y, tHold){
       var k = a.kf[a.kf.length-1];
+      if (tHold != null && k[0] < tHold - 1e-6 && tHold < t - 1e-6){ go(a, tHold, k[1], k[2]); k = a.kf[a.kf.length-1]; }
       if (Math.abs(k[0]-t) < 1e-6){ k[1] = clampX(x); k[2] = clampY(y); } else go(a, t, x, y);
     }
 
@@ -492,7 +494,7 @@
           a = nearestTo(mine ? ol.concat(qb, backs, recs) : defense, x, y, tEnd);
           tag(a, id);
         }
-        if (a) put(a, tEnd, x + 1.7, y + (ix ? 2.4 : 0.9));
+        if (a) put(a, tEnd, x + 1.7, y + (ix ? 2.4 : 0.9), Math.max(T0, tEnd - 1.0));
         names.push(wname(id));
       });
       return names;
@@ -510,7 +512,7 @@
       tag(ra, (p.fr || [])[0]);
       var fry = p.fry || 0, exF = p.dtd ? 8.8 : clampX(fx - fry), eyF = p.dtd ? clampY(fy + (W/2 - fy)*0.6) : clampY(fy + (W/2 - fy)*0.2);
       var tFin = tRec + (fry || p.dtd ? Math.max(0.5, Math.abs(fx - exF)*0.09) : 0.2);
-      if (ra){ put(ra, tRec, fx, fy); go(ra, tFin, exF, eyF); }
+      if (ra){ put(ra, tRec, fx, fy, tAt + 0.2); go(ra, tFin, exF, eyF); }
       ball.push([tRec, fx, fy],[tFin, exF, eyF]);
       var who1 = known((p.fr || [])[0]), ff = known((p.ff || [])[0]);
       events.push({t:tFin, text: p.dtd ? 'FUMBLE-SIX' : (fry ? 'RETURN +'+fry : 'RECOVERED'), x:exF, y:eyF, kind:'bad', turn:true,
@@ -711,21 +713,21 @@
             defense.forEach(function(d){
               if (d === nearest) return;
               var D = at(d, tCatch);
-              go(d, tRet, D[0] + (exI - D[0])*0.45, D[1] + (eyI - D[1])*0.45);
+              put(d, tRet, D[0] + (exI - D[0])*0.45, D[1] + (eyI - D[1])*0.45, tCatch);
             });
             // the offense chases; the named tackler (or the nearest man) finishes it
             var chasers = ol.concat(qb, backs, recs), tackled = [];
             var tkIds = (p.tk || []).filter(known).slice(0, 2), closer = null, namesI = [];
             tkIds.forEach(function(id, ix){
               var a = chasers.filter(function(q){ return q.pid === id; })[0] || nearestTo(chasers, exI, eyI, tRet);
-              if (a){ tag(a, id); put(a, tRet, exI + 1.9, eyI + (eyI < W/2 ? 1 : -1)*(ix ? 3.2 : 1.4)); closer = closer || a; tackled.push(a); namesI.push(wname(id)); }
+              if (a){ tag(a, id); put(a, tRet, exI + 1.9, eyI + (eyI < W/2 ? 1 : -1)*(ix ? 3.2 : 1.4), tCatch + 0.3); closer = closer || a; tackled.push(a); namesI.push(wname(id)); }
             });
             if (!p.dtd && !closer) closer = nearestTo(chasers, exI, eyI, tRet) || null;
             chasers.forEach(function(a){
-              if (a === closer && !p.dtd) { if (a.kf[a.kf.length-1][0] < tRet - 1e-6) go(a, tRet, exI + 1.9, eyI + (eyI < W/2 ? 1 : -1)*1.4); return; }
+              if (a === closer && !p.dtd) { put(a, tRet, exI + 1.9, eyI + (eyI < W/2 ? 1 : -1)*1.4, tCatch + 0.3); return; }
               if (tackled.indexOf(a) >= 0) return;
               var A = at(a, tCatch + 0.3), reach = p.dtd ? 0.55 : 0.8;
-              go(a, tRet, A[0] + (exI - A[0])*reach + (p.dtd ? 3 : 1.2), A[1] + (eyI - A[1])*reach);
+              put(a, tRet, A[0] + (exI - A[0])*reach + (p.dtd ? 3 : 1.2), A[1] + (eyI - A[1])*reach, tCatch + 0.3);
             });
             end = tRet + 0.7;
             events.push({t:tCatch, text:'INTERCEPTED', x:cx, y:cy, kind:'bad', turn:true,
