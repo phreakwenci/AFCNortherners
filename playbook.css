@@ -1,7 +1,7 @@
 /* Play Breakdown — mounted inside the homepage's Playbook section.
    Everything is scoped under #pb / .pb-* so it can't collide with Tailwind
    or the rest of index.html. */
-#pb, .pb-tabs{
+#pb, .pb-tabs, .pb-guide{
   --pb-panel:#141417; --pb-panel-2:#1b1b20; --pb-line:#2a2a31;
   --pb-fg:#f2f2f4; --pb-muted:#a0a0ac; --pb-faint:#71717d;
   --pb-accent:#FFB612; --pb-good:#22c55e; --pb-bad:#ef4444;
@@ -156,3 +156,30 @@ html.pb-overlay .pb-zoom, html.pb-overlay .pb-ink{opacity:0;transition:opacity .
 html.pb-overlay .pb-canvas-wrap:hover .pb-zoom, html.pb-overlay .pb-canvas-wrap:hover .pb-ink,
 html.pb-overlay .pb-zoom:focus-within, html.pb-overlay .pb-ink:focus-within,
 html.pb-overlay #pb.pb-inking .pb-ink{opacity:1}
+
+
+/* ---------- how-to guide ---------- */
+.pb-guide{max-width:1180px;margin:0 auto 18px;background:var(--pb-panel);border:1px solid var(--pb-line);border-radius:12px;color:var(--pb-fg);font-family:var(--pb-body)}
+.pb-guide>summary{list-style:none;cursor:pointer;padding:12px 16px;display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.05rem}
+.pb-guide>summary::-webkit-details-marker{display:none}
+.pb-guide>summary:hover{color:var(--pb-accent)}
+.pb-guide>summary:focus-visible{outline:2px solid var(--pb-accent);outline-offset:2px;border-radius:12px}
+.pb-guide-badge{background:var(--pb-accent);color:#111;border-radius:999px;padding:2px 10px;font-size:.75rem;letter-spacing:.08em;font-weight:800}
+.pb-guide-chev{margin-left:auto;transition:transform .15s}
+.pb-guide[open] .pb-guide-chev{transform:rotate(180deg)}
+.pb-guide-body{padding:2px 16px 16px;border-top:1px solid var(--pb-line)}
+.pb-guide-lead{margin:12px 0 14px;color:var(--pb-muted);font-size:1.02rem}
+.pb-guide-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px}
+.pb-guide-steps li{display:flex;gap:12px;align-items:flex-start;background:var(--pb-panel-2);border:1px solid var(--pb-line);border-radius:10px;padding:12px;line-height:1.45;font-size:.95rem;color:var(--pb-muted)}
+.pb-guide-steps li b{color:var(--pb-fg)}
+.pb-guide-steps li i{font-style:normal;color:var(--pb-accent);font-weight:700}
+.pb-gn{flex:0 0 auto;width:28px;height:28px;border-radius:50%;background:var(--pb-accent);color:#111;font-family:var(--pb-display);display:flex;align-items:center;justify-content:center;font-size:1rem}
+.pb-guide-try{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 4px}
+.pb-guide-trylbl{color:var(--pb-muted);font-weight:700;margin-right:4px}
+.pb-try{background:var(--pb-panel-2);border:1px solid var(--pb-line);color:var(--pb-fg);border-radius:999px;padding:8px 14px;font-weight:700;font-size:.92rem;cursor:pointer;min-height:40px}
+.pb-try:hover{border-color:var(--pb-accent);color:var(--pb-accent)}
+.pb-try:focus-visible{outline:2px solid var(--pb-accent);outline-offset:2px}
+.pb-guide-keys,.pb-guide-fine{margin:12px 0 0;font-size:.88rem;color:var(--pb-muted);line-height:1.7}
+.pb-guide-fine{color:var(--pb-faint);font-size:.82rem}
+.pb-guide kbd{display:inline-block;background:#0c0c0f;border:1px solid var(--pb-line);border-bottom-width:2px;border-radius:5px;padding:0 6px;font-family:var(--pb-mono);font-size:.8rem;color:var(--pb-fg)}
+@media (max-width:640px){.pb-guide-steps{grid-template-columns:1fr}}

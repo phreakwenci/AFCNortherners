@@ -816,6 +816,31 @@
                     clock and play type, and watch how it unfolded. Or draw up your own.</p>
             </div>
 
+            <!-- HOW-TO GUIDE -->
+            <details class="pb-guide" id="pb-guide">
+                <summary><span class="pb-guide-badge">NEW HERE?</span> Take the 60-second tour <span class="pb-guide-chev" aria-hidden="true">▾</span></summary>
+                <div class="pb-guide-body">
+                    <p class="pb-guide-lead">Every snap of the NFL season, animated. It's a lot. Here's how to use it without drowning.</p>
+                    <ol class="pb-guide-steps">
+                        <li><span class="pb-gn">1</span><div><b>Pick a team.</b> Your team, your rival, the one you love to hate-watch. Then choose <i>Offense</i>, <i>Defense</i> or <i>Both</i> to see what they did, or what got done to them.</div></li>
+                        <li><span class="pb-gn">2</span><div><b>Narrow it down.</b> Filter by game, quarter, clock (try <i>Two-minute drill</i>), down and play type, and stack as many as you like. Or type a player or a word in the search box: <i>Fano</i>, <i>deep left</i>, <i>sack</i>. <i>Clear filters</i> starts over.</div></li>
+                        <li><span class="pb-gn">3</span><div><b>Tap a play, watch it happen.</b> Click any row in the list and the field animates it. Hit <i>▶ Play</i>, drag the slider to scrub, <i>0.5×</i> for slow-mo, <i>2×</i> if you're impatient.</div></li>
+                        <li><span class="pb-gn">4</span><div><b>Get closer.</b> Zoom with <i>+</i> / <i>−</i>, Ctrl/⌘ + scroll, pinch or double-click, and drag to pan. <i>Frame</i> zooms to the action, <i>Follow</i> keeps the ball centered, <i>Fit</i> shows the whole field.</div></li>
+                        <li><span class="pb-gn">5</span><div><b>Play "what if".</b> The <i>Defense</i> box re-runs the same play against Cover 0, Cover 1, 2-Man, Cover 2, Cover 3 or Cover 4. Would that deep shot have worked? Now you can argue about it.</div></li>
+                        <li><span class="pb-gn">6</span><div><b>Be the coach.</b> Hit <i>✎ Draw</i> to mark up the play (pen, arrow or circle, four colors), then <i>Save PNG</i> to post it. Want to start from scratch? The <i>Draw board</i> tab has formations for both sides, drag-and-drop players and routes. <i>✎ Edit on Draw board</i> sends a real play over.</div></li>
+                    </ol>
+                    <div class="pb-guide-try">
+                        <span class="pb-guide-trylbl">Not sure where to start? Try one:</span>
+                        <button type="button" class="pb-try" data-try="cin-deep">🚀 Every Bengals deep shot</button>
+                        <button type="button" class="pb-try" data-try="cle-2min">⏱ Browns two-minute drills</button>
+                        <button type="button" class="pb-try" data-try="pit-sack">💥 Steelers sacks, both ways</button>
+                        <button type="button" class="pb-try" data-try="bal-blitz">🏃 Ravens against the blitz</button>
+                    </div>
+                    <p class="pb-guide-keys"><b>Keyboard shortcuts</b> (click inside the Playbook first): <kbd>↑</kbd> <kbd>↓</kbd> previous / next play · <kbd>Space</kbd> play / pause · <kbd>D</kbd> cycle defenses · <kbd>+</kbd> <kbd>−</kbd> zoom · <kbd>0</kbd> fit · <kbd>Esc</kbd> stop drawing · <kbd>Ctrl/⌘ Z</kbd> undo</p>
+                    <p class="pb-guide-fine">Fine print, because we're honest: the ball's path, depth, direction and result come from real play data. Where each player stands is illustrative. This isn't player tracking or game film.</p>
+                </div>
+            </details>
+
             <div class="pb-tabs" role="tablist" aria-label="Playbook views">
                 <button type="button" role="tab" id="pb-tab-real" aria-selected="true" aria-controls="pb">Real plays</button>
                 <button type="button" role="tab" id="pb-tab-draw" aria-selected="false" aria-controls="pb-draw">Draw board</button>
@@ -937,7 +962,7 @@
                     </div>
                 </div>
                 <div class="pb-credit">
-                    <span>Play data from <a href="https://github.com/nflverse" target="_blank" rel="noopener">nflverse</a> (play-by-play and FTN charting), refreshed weekly. Not affiliated with the NFL.</span>
+                    <span>Play data from <a href="https://github.com/nflverse" target="_blank" rel="noopener">nflverse</a> (play-by-play and FTN charting), refreshed daily. Not affiliated with the NFL.</span>
                     <span>Reconstructions are drawn from play data, not game footage or player tracking.</span>
                 </div>
             </div>
