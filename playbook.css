@@ -1,7 +1,7 @@
 /* Play Breakdown — mounted inside the homepage's Playbook section.
    Everything is scoped under #pb / .pb-* so it can't collide with Tailwind
    or the rest of index.html. */
-#pb, .pb-tabs, .pb-guide{
+#pb, .pb-tabs, .pb-guide, .pb-prof{
   --pb-panel:#141417; --pb-panel-2:#1b1b20; --pb-line:#2a2a31;
   --pb-fg:#f2f2f4; --pb-muted:#a0a0ac; --pb-faint:#71717d;
   --pb-accent:#FFB612; --pb-good:#22c55e; --pb-bad:#ef4444;
@@ -260,3 +260,31 @@ html.pb-overlay #pb.pb-inking .pb-ink{opacity:1}
 }
 
 .pb-guide-route{overflow:visible}
+
+/* ---- real players: numbered circles, "in this play" strip, profile panel ---- */
+.pb-cast{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.pb-cast-label{font-family:var(--pb-mono);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--pb-faint);margin-right:2px}
+.pb-cast-chip{--tc:#888;display:inline-flex;align-items:center;gap:7px;background:var(--pb-panel-2);border:1px solid var(--pb-line);border-radius:999px;padding:3px 11px 3px 3px;font-size:.85rem;font-weight:700;cursor:pointer;color:var(--pb-fg)}
+.pb-cast-chip i{font-style:normal;font-family:var(--pb-mono);font-size:.62rem;color:var(--pb-faint);font-weight:400}
+.pb-cast-chip:hover{border-color:var(--tc)}
+.pb-cast-no{min-width:26px;height:26px;border-radius:50%;background:var(--tc);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-family:var(--pb-mono);font-size:.74rem;font-weight:700;text-shadow:0 1px 2px rgba(0,0,0,.7);padding:0 3px}
+.pb-prof[hidden]{display:none !important}
+.pb-prof button{font:inherit;color:inherit}
+.pb-prof{color:var(--pb-fg);font-family:var(--pb-body);line-height:1.45;text-align:left;position:fixed;inset:0;z-index:9990;background:rgba(5,5,8,.72);display:flex;align-items:flex-start;justify-content:center;padding:4vh 14px;overflow:auto;backdrop-filter:blur(3px)}
+.pb-prof-card{position:relative;width:min(640px,100%);background:var(--pb-panel);border:1px solid var(--pb-line);border-radius:16px;padding:18px 18px 16px;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+.pb-prof-x{position:absolute;top:8px;right:10px;width:34px;height:34px;border-radius:50%;background:var(--pb-panel-2);border:1px solid var(--pb-line);font-size:1.3rem;line-height:1;cursor:pointer;color:var(--pb-muted)}
+.pb-prof-x:hover{color:var(--pb-fg);border-color:var(--pb-faint)}
+.pb-prof-head{--tc:#888;display:flex;align-items:center;gap:14px;padding-right:40px;margin-bottom:6px}
+.pb-prof-no{flex:none;width:64px;height:64px;border-radius:50%;background:var(--tc);color:#fff;border:3px solid #fff;display:flex;align-items:center;justify-content:center;font-family:var(--pb-display);font-size:1.9rem;text-shadow:0 2px 3px rgba(0,0,0,.6)}
+.pb-prof-name{font-family:var(--pb-display);font-size:1.7rem;line-height:1.05;letter-spacing:.01em}
+.pb-prof-sub{font-family:var(--pb-mono);font-size:.74rem;color:var(--pb-muted);margin-top:3px}
+.pb-prof-body h4{font-family:var(--pb-display);font-size:1.05rem;letter-spacing:.06em;color:var(--pb-accent);margin:14px 0 6px}
+.pb-prof-scroll{overflow-x:auto;border:1px solid var(--pb-line);border-radius:10px}
+.pb-prof-body table{width:100%;border-collapse:collapse;font-size:.86rem;white-space:nowrap}
+.pb-prof-body th,.pb-prof-body td{padding:5px 10px;text-align:right;border-bottom:1px solid var(--pb-line)}
+.pb-prof-body th:first-child,.pb-prof-body td:first-child{text-align:left;position:sticky;left:0;background:var(--pb-panel)}
+.pb-prof-body th{font-family:var(--pb-mono);font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:var(--pb-faint);font-weight:400}
+.pb-prof-body tr:last-child td{border-bottom:0}
+.pb-prof-tot td{font-weight:700;background:var(--pb-panel-2) !important;color:var(--pb-fg)}
+.pb-prof-note{color:var(--pb-muted);font-size:.9rem;margin:10px 0 0}
+.pb-prof-foot{color:var(--pb-faint);font-family:var(--pb-mono);font-size:.68rem;margin:12px 0 0}

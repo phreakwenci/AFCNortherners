@@ -254,7 +254,7 @@
     var hl = headline(p);
     var yards = (p.ty==='pass' && !p.c) ? '' : ' for <span class="pb-yds">'+((p.yds>0?'+':'')+p.yds)+'</span> yds';
     var ends = [];
-    if (p.td) ends.push('Touchdown'); if (p.int) ends.push('Interception'); if (p.fl) ends.push('Fumble lost');
+    if (p.td) ends.push(p.dtd ? 'Defensive touchdown' : 'Touchdown'); if (p.int) ends.push('Interception'); if (p.fl) ends.push('Fumble lost');
     else if (p.fd && !p.td) ends.push('First down');
     var epa = p.epa || 0;
     $('result').innerHTML = '<b>'+esc(p.off)+'</b> '+esc(hl.text.toLowerCase())+(hl.who?' — '+esc(hl.who):'')+yards+
@@ -277,12 +277,105 @@
     if (share) writeHash();
   }
 
+  // ---------- real players: "in this play" strip + profile panel ----------
+  // Only players the play data names get a number and a profile. Everyone else on the field is a
+  // formation placeholder, so there is nothing true to say about them.
+  var castEl = document.createElement('div');
+  castEl.className = 'pb-cast'; castEl.id = 'pb-cast'; castEl.hidden = true;
+  var factsEl = $('facts'); if (factsEl && factsEl.parentNode) factsEl.parentNode.insertBefore(castEl, factsEl);
+  function whoLabel(w){ return (w[1] != null ? '#'+w[1]+' ' : '') + w[0]; }
+  function renderCast(scene){
+    var cast = (scene && scene.cast) || [];
+    castEl.innerHTML = '';
+    castEl.hidden = !cast.length || OVERLAY;
+    if (castEl.hidden) return;
+    var lab = document.createElement('span'); lab.className = 'pb-cast-label'; lab.textContent = 'In this play'; castEl.appendChild(lab);
+    cast.forEach(function(c){
+      var w = scene.who[c.id]; if (!w) return;
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'pb-cast-chip';
+      b.style.setProperty('--tc', teamColor(w[2] || (c.side==='off' ? scene.off : scene.def)));
+      b.innerHTML = '<span class="pb-cast-no">'+(w[1] != null ? esc(w[1]) : '·')+'</span>'+esc(w[0])+(w[3] ? ' <i>'+esc(w[3])+'</i>' : '');
+      b.title = 'Open '+w[0]+'’s season and game log';
+      b.onclick = function(){ openProfile(c.id, b); };
+      castEl.appendChild(b);
+    });
+  }
+
+  var pcache = {}, profEl = null, profBack = null;
+  function loadTeamPlayers(team){
+    if (!pcache[team]) pcache[team] = fetch('data/players/'+SEASON+'/'+team+'.json').then(function(r){
+      if (!r.ok) throw new Error('players '+r.status); return r.json();
+    }).catch(function(e){ delete pcache[team]; throw e; });
+    return pcache[team];
+  }
+  function sum(rows, k){ var n = 0; rows.forEach(function(r){ n += r[k] || 0; }); return n; }
+  function f1(n){ return (Math.round(n*10)/10).toFixed(1).replace(/\.0$/, '.0'); }
+  function avg(a, b){ return b ? f1(a/b) : '–'; }
+  var CATS = [
+    {t:'Passing', any:['pa'], cols:[['C/A',function(s){ return (s.pc||0)+'/'+(s.pa||0); }],['Yds','py'],['TD','pt'],['INT','pi'],['Sacked','ps']]},
+    {t:'Rushing', any:['ra'], cols:[['Att','ra'],['Yds','ruy'],['Avg',function(s){ return avg(s.ruy||0, s.ra||0); }],['TD','rut']]},
+    {t:'Receiving', any:['tgt','rec'], cols:[['Tgt','tgt'],['Rec','rec'],['Yds','rcy'],['Avg',function(s){ return avg(s.rcy||0, s.rec||0); }],['TD','rct']]},
+    {t:'Defense', any:['ts','ta','sk','tfl','qbh','int','pd','ff','fr','dtd'],
+     cols:[['Tkl',function(s){ return (s.ts||0)+(s.ta||0); }],['Solo','ts'],['Ast','ta'],['Sacks',function(s){ return s.sk ? f1(s.sk) : 0; }],['TFL','tfl'],['QB hits','qbh'],['INT','int'],['PD','pd'],['FF','ff'],['FR','fr'],['TD','dtd']]}
+  ];
+  function cell(s, c){ var v = typeof c[1] === 'function' ? c[1](s) : (s[c[1]] || 0); return '<td>'+v+'</td>'; }
+  function profileHTML(rec, w, team){
+    var rows = rec.g || [], out = '';
+    CATS.forEach(function(cat){
+      var mine = rows.filter(function(r){ return cat.any.some(function(k){ return r[k]; }); });
+      if (!mine.length) return;
+      var tot = {}; mine.forEach(function(r){ for (var k in r){ if (typeof r[k] === 'number') tot[k] = (tot[k]||0) + r[k]; } });
+      out += '<h4>'+cat.t+'</h4><div class="pb-prof-scroll"><table><thead><tr><th>Game</th>'+cat.cols.map(function(c){ return '<th>'+c[0]+'</th>'; }).join('')+'</tr></thead><tbody>'+
+        '<tr class="pb-prof-tot"><td>Season ('+mine.length+' g)</td>'+cat.cols.map(function(c){ return cell(tot, c); }).join('')+'</tr>'+
+        mine.map(function(r){ return '<tr><td>Wk '+r.w+' '+(r.h?'vs':'@')+' '+esc(r.opp)+'</td>'+cat.cols.map(function(c){ return cell(r, c); }).join('')+'</tr>'; }).join('')+
+        '</tbody></table></div>';
+    });
+    var fl = sum(rows, 'fl');
+    if (fl) out += '<p class="pb-prof-note">Fumbles lost: <b>'+fl+'</b></p>';
+    return out || '<p class="pb-prof-note">No run or pass-play stats recorded for this player yet.</p>';
+  }
+  function closeProfile(){
+    if (!profEl || profEl.hidden) return;
+    profEl.hidden = true;
+    if (profBack && profBack.focus){ try { profBack.focus(); } catch (x) {} }
+    profBack = null;
+  }
+  function openProfile(id, from){
+    var w = current && current.g.who && current.g.who[id]; if (!w) return;
+    if (!profEl){
+      profEl = document.createElement('div'); profEl.className = 'pb-prof'; profEl.id = 'pb-prof'; profEl.hidden = true;
+      profEl.setAttribute('role', 'dialog'); profEl.setAttribute('aria-modal', 'true'); profEl.setAttribute('aria-labelledby', 'pb-prof-title');
+      profEl.innerHTML = '<div class="pb-prof-card"><button type="button" class="pb-prof-x" aria-label="Close player profile">×</button><div class="pb-prof-head"></div><div class="pb-prof-body"></div></div>';
+      document.body.appendChild(profEl);   // on <body>, so no ancestor can trap it under the site header
+      profEl.addEventListener('click', function(e){ if (e.target === profEl) closeProfile(); });
+      profEl.querySelector('.pb-prof-x').onclick = closeProfile;
+      document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && profEl && !profEl.hidden){ e.stopPropagation(); closeProfile(); } }, true);
+    }
+    var team = w[2] || (current.p.off), head = profEl.querySelector('.pb-prof-head'), body = profEl.querySelector('.pb-prof-body');
+    head.style.setProperty('--tc', teamColor(team));
+    head.innerHTML = '<span class="pb-prof-no">'+(w[1] != null ? esc(w[1]) : '·')+'</span><div><div class="pb-prof-name" id="pb-prof-title">'+esc(w[0])+'</div>'+
+      '<div class="pb-prof-sub">'+esc(teamName(team))+(w[3] ? ' · '+esc(w[3]) : '')+' · '+SEASON+' season</div></div>';
+    body.innerHTML = '<p class="pb-prof-note">Loading…</p>';
+    profBack = from || null;
+    profEl.hidden = false;
+    profEl.querySelector('.pb-prof-x').focus();
+    loadTeamPlayers(team).then(function(d){
+      var rec = d.players && d.players[id];
+      if (rec && rec.n){ var nm = head.querySelector('.pb-prof-name'); if (nm) nm.textContent = rec.n; }
+      body.innerHTML = (rec ? profileHTML(rec, w, team) : '<p class="pb-prof-note">No run or pass-play stats recorded for this player yet.</p>') +
+        '<p class="pb-prof-foot">Built from the run and pass plays in this Playbook (no special teams), so tackle counts can run a little under the official box score.</p>';
+    }).catch(function(){
+      body.innerHTML = '<p class="pb-prof-note">Season stats show up after the next data refresh.</p>';
+    });
+  }
+
   // ---------- defense sandbox UI ----------
   var simKey = '';
   function loadScene(){
-    var scene = buildScene(current.p, simKey);
+    var scene = buildScene(current.p, simKey, current.g && current.g.who);
     anim.load(scene);
     renderSim(scene);
+    renderCast(scene);
   }
   function renderSim(scene){
     var p = current.p, avail = simAvailable(p), dsel = $('def'), badge = $('badge'), box = $('sim');
@@ -361,7 +454,8 @@
   function clampX(x){ return Math.max(0.6, Math.min(119.4, x)); }
   function clampY(y){ return Math.max(1, Math.min(W-1, y)); }
 
-  function buildScene(p, simKey){
+  function buildScene(p, simKey, who){
+    who = who || {};
     var los = 10 + (100 - (p.yl==null?75:p.yl));
     var by = HASH[p.hash] || HASH.M;
     var T0 = 1.0;                       // snap
@@ -369,6 +463,60 @@
     function actor(side, x, y){ var a={side:side,kf:[[0,x,y]]}; actors.push(a); return a; }
     function go(a, t, x, y){ a.kf.push([t, clampX(x), clampY(y)]); }
     function at(a, t){ return sample(a.kf, t); }
+    // set a keyframe, replacing one that already sits at the same time
+    function put(a, t, x, y){
+      var k = a.kf[a.kf.length-1];
+      if (Math.abs(k[0]-t) < 1e-6){ k[1] = clampX(x); k[2] = clampY(y); } else go(a, t, x, y);
+    }
+
+    // ---- real players ----
+    // A circle gets a jersey number only when the play data names who it is (QB, target, ball
+    // carrier, interceptor, tackler, sacker...). Everyone else stays an unnumbered placeholder.
+    function known(id){ return id && who[id] ? id : null; }
+    function tag(a, id){ if (a && known(id) && !a.pid) a.pid = id; return a; }
+    function wname(id){ var w = who[id]; return w ? ((w[1]!=null ? '#'+w[1]+' ' : '') + w[0]) : ''; }
+    function untagged(list){ return list.filter(function(a){ return !a.pid; }); }
+    function nearestTo(list, x, y, t){
+      var best = null, bd = 1e9;
+      untagged(list).forEach(function(a){ var q = at(a, t), d = Math.hypot(q[0]-x, q[1]-y); if (d < bd){ bd = d; best = a; } });
+      return best;
+    }
+    // Names who made the stop, and walks that circle to the ball carrier. Tackles by the QB or the
+    // target reuse their own circle; anyone else takes the nearest placeholder on the right team.
+    function tackle(tEnd, x, y){
+      var names = [], ids = (p.tk || []).filter(known).slice(0, 2);
+      ids.forEach(function(id, ix){
+        var a = actors.filter(function(q){ return q.pid === id; })[0];
+        if (!a){
+          var mine = who[id][2] === p.off;
+          a = nearestTo(mine ? ol.concat(qb, backs, recs) : defense, x, y, tEnd);
+          tag(a, id);
+        }
+        if (a) put(a, tEnd, x + 1.7, y + (ix ? 2.4 : 0.9));
+        names.push(wname(id));
+      });
+      return names;
+    }
+    function stopSub(tEnd, x, y){
+      if (p.td && !p.dtd) return known(p.tdp) ? 'TD · ' + wname(p.tdp) : '';
+      var n = tackle(tEnd, x, y);
+      return n.length ? 'TACKLE · ' + n.join(', ') : '';
+    }
+    // The ball comes loose and the defense has it: recovery, then the return (or the score).
+    function fumbleTail(tAt, x, y){
+      var fx = clampX(x + 1.5), fy = clampY(y - 1.5), tRec = tAt + 0.55;
+      ball.push([tAt + 0.35, fx, fy]);
+      var ra = nearestTo(defense, fx, fy, tAt + 0.35);
+      tag(ra, (p.fr || [])[0]);
+      var fry = p.fry || 0, exF = p.dtd ? 8.8 : clampX(fx - fry), eyF = p.dtd ? clampY(fy + (W/2 - fy)*0.6) : clampY(fy + (W/2 - fy)*0.2);
+      var tFin = tRec + (fry || p.dtd ? Math.max(0.5, Math.abs(fx - exF)*0.09) : 0.2);
+      if (ra){ put(ra, tRec, fx, fy); go(ra, tFin, exF, eyF); }
+      ball.push([tRec, fx, fy],[tFin, exF, eyF]);
+      var who1 = known((p.fr || [])[0]), ff = known((p.ff || [])[0]);
+      events.push({t:tFin, text: p.dtd ? 'FUMBLE-SIX' : (fry ? 'RETURN +'+fry : 'RECOVERED'), x:exF, y:eyF, kind:'bad', turn:true,
+                   sub: (who1 ? 'REC · ' + wname(who1) : '') + (ff && ff !== who1 ? (who1 ? ' · ' : '') + 'FORCED · ' + wname(ff) : '')});
+      end = Math.max(end, tFin + 0.7);
+    }
 
     // --- offense alignment (illustrative) ---
     var ol = [-2.2,-1.1,0,1.1,2.2].map(function(d){ return actor('off', los-0.7, by+d); });
@@ -418,7 +566,7 @@
     actors.forEach(function(a){ var k=a.kf[a.kf.length-1]; if (k[0] < T0) a.kf.push([T0, k[1], k[2]]); });
 
     var ball = [[0, los-0.3, by],[T0, los-0.3, by],[T0+0.3, qb.kf[0][1]+0.3, by]];
-    var events = [];                    // {t, text, x, y, color}
+    var events = [];                    // {t, text, x, y, kind, sub?, turn?}
     var end = T0 + 2.5;
     var gain = p.yds || 0;
 
@@ -427,6 +575,7 @@
 
     if (p.ty==='run') {
       var carrier = backs[0] || qb;
+      tag(carrier, p.ui);
       var side = p.rl==='L' ? -1 : p.rl==='R' ? 1 : 0;
       var gapOff = side * ({guard:1.6, tackle:3.3, end:5.6}[p.rg] || (side?3.3:0));
       var hole = [los-0.3, by+gapOff];
@@ -458,8 +607,8 @@
         recs.forEach(function(r){ go(r, tEnd, r.kf[0][1]+5, r.kf[0][2]+(ey-r.kf[0][2])*0.25); });
         pursue(defense, carrier, tEnd, ex, ey, 0.9);
         end = tEnd + 0.4;
-        events.push({t:tEnd, text: p.td?'TOUCHDOWN':(p.fl?'FUMBLE':((gain>0?'+':'')+gain)), x:ex, y:ey, kind: p.td?'good':p.fl?'bad':'neutral'});
-        if (p.fl) ball.push([tEnd+0.35, ex+1.5, ey-1.5]);
+        events.push({t:tEnd, text: p.td&&!p.dtd?'TOUCHDOWN':(p.fl?'FUMBLE':((gain>0?'+':'')+gain)), x:ex, y:ey, kind: p.td&&!p.dtd?'good':p.fl?'bad':'neutral', sub: stopSub(tEnd, ex, ey)});
+        if (p.fl) fumbleTail(tEnd, ex, ey);
       }
       if (rm) simInfo = runVerdict(rm);
     } else {
@@ -492,12 +641,20 @@
         routes(recs, los, tSack, by);
         cover(defense.filter(function(a){return rushers.indexOf(a)<0;}), recs, tSack);
         end = tSack + 0.5;
-        events.push({t:tSack, text:'SACK '+gain, x:sx, y:by, kind:'bad'});
+        tag(qb, p.qi);
+        var skN = [];
+        (p.sk || []).filter(known).slice(0, 2).forEach(function(id, ix){
+          var a = nearestTo(rushers.length ? rushers : defense, sx, by, tSack);
+          if (a){ tag(a, id); put(a, tSack, sx + 0.8, by + 0.8 + (ix ? 1.3 : -0.4)); skN.push(wname(id)); }
+        });
+        events.push({t:tSack, text:'SACK '+gain, x:sx, y:by, kind:'bad', sub: skN.length ? 'SACK · ' + skN.join(', ') : ''});
+        if (p.fl) fumbleTail(tSack, sx, by);
       } else if (p.ty==='scramble') {
         var side2 = p.rl==='L' ? -1 : p.rl==='R' ? 1 : (by>W/2?-1:1);
         var tBreak = tThrow + 0.2;
         var sx2 = clampX(los + gain), sy2 = clampY(by + side2*9);
         var tEnd2 = tBreak + Math.max(0.7, Math.abs(gain)*0.11 + 0.4);
+        tag(qb, p.ui || p.qi);
         go(qb, tBreak, qx+0.5, by + side2*3);
         go(qb, tEnd2, p.td?Math.max(sx2,110.8):sx2, sy2);
         ball.push([tBreak, qx+0.8, by+side2*3],[tEnd2, p.td?Math.max(sx2,110.8):sx2, sy2]);
@@ -506,7 +663,8 @@
         pursue(defense.filter(function(a){return rushers.indexOf(a)<0;}), qb, tEnd2, sx2, sy2, 1.0);
         rushers.forEach(function(a){ go(a, tEnd2, sx2-2, sy2-side2*1.5); });
         end = tEnd2 + 0.4;
-        events.push({t:tEnd2, text: p.td?'TOUCHDOWN':((gain>0?'+':'')+gain), x:sx2, y:sy2, kind:p.td?'good':'neutral'});
+        events.push({t:tEnd2, text: p.td&&!p.dtd?'TOUCHDOWN':(p.fl?'FUMBLE':((gain>0?'+':'')+gain)), x:sx2, y:sy2, kind:p.td&&!p.dtd?'good':p.fl?'bad':'neutral', sub: stopSub(tEnd2, sx2, sy2)});
+        if (p.fl) fumbleTail(tEnd2, sx2, sy2);
       } else {
         if (!S) rushers.forEach(function(a,ix){ go(a, tThrow+0.15, qx+1.4+ix*0.3, by+((ix%4)-1.5)*1.4); });
         if (!p.pl) {
@@ -522,9 +680,11 @@
           var target = recs.slice().sort(function(a,b){ return Math.abs(a.kf[0][2]-cy)-Math.abs(b.kf[0][2]-cy); })[0] || backs[0];
           var others = recs.filter(function(r){ return r!==target; });
           if (target) {
+            tag(target, p.ri);
             go(target, tThrow, stemX, (target.kf[0][2]*0.4 + cy*0.6));
             go(target, tCatch, cx, cy);
           }
+          tag(qb, p.qi);
           routes(others, los, tCatch, by);
           if (S) { simInfo = simPass(); } else {
           ball.push([tThrow, qx+0.4, by],[tCatch, cx, cy]);
@@ -534,15 +694,53 @@
             var A=a.kf[0], B=b.kf[0]; return Math.hypot(A[1]-cx,A[2]-cy)-Math.hypot(B[1]-cx,B[2]-cy); })[0];
           cover(coverers.filter(function(a){ return a!==nearest; }), others, tCatch);
           if (p.int) {
-            if (nearest){ go(nearest, tCatch, cx+0.4, cy+0.3); go(nearest, tCatch+0.9, cx-6, cy+2); }
-            ball.push([tCatch+0.9, cx-6, cy+2]);
-            end = tCatch + 1.3;
-            events.push({t:tCatch, text:'INTERCEPTED', x:cx, y:cy, kind:'bad', turn:true});
+            // The pick, then the whole return: who has it, how far, who finally stops him (or whether he scores).
+            var pickX = cx + 0.4, pickY = cy + 0.3;
+            var ry = p.ry || 0, tb = /touchback/i.test(p.desc || ''), oob = /\b(?:ob|out of bounds)\b/i.test(p.desc || '');
+            tag(nearest, p.ii);
+            var exI = p.dtd ? 8.8 : tb ? pickX : clampX(pickX - ry);
+            var eyI = p.dtd ? clampY(pickY + (W/2 - pickY)*0.6)
+                    : tb ? pickY
+                    : oob ? (pickY < W/2 ? 1.3 : W - 1.3)
+                    : clampY(pickY + (W/2 - pickY)*Math.min(0.5, Math.abs(ry)/60));
+            var tRet = tCatch + 0.4 + (ry || p.dtd ? Math.max(0.6, Math.abs(pickX - exI)*0.09) : 0.25);
+            var midX = (pickX + exI)/2, midY = (pickY + eyI)/2 + (pickY < W/2 ? -1 : 1);
+            if (nearest){ go(nearest, tCatch, pickX, pickY); go(nearest, tCatch + 0.4, pickX - 0.7, pickY); go(nearest, tRet - (tRet-tCatch-0.4)/2, midX, midY); go(nearest, tRet, exI, eyI); }
+            ball.push([tCatch + 0.4, pickX - 0.7, pickY],[tRet - (tRet-tCatch-0.4)/2, midX, midY],[tRet, exI, eyI]);
+            // his teammates form up ahead of the return
+            defense.forEach(function(d){
+              if (d === nearest) return;
+              var D = at(d, tCatch);
+              go(d, tRet, D[0] + (exI - D[0])*0.45, D[1] + (eyI - D[1])*0.45);
+            });
+            // the offense chases; the named tackler (or the nearest man) finishes it
+            var chasers = ol.concat(qb, backs, recs), tackled = [];
+            var tkIds = (p.tk || []).filter(known).slice(0, 2), closer = null, namesI = [];
+            tkIds.forEach(function(id, ix){
+              var a = chasers.filter(function(q){ return q.pid === id; })[0] || nearestTo(chasers, exI, eyI, tRet);
+              if (a){ tag(a, id); put(a, tRet, exI + 1.9, eyI + (eyI < W/2 ? 1 : -1)*(ix ? 3.2 : 1.4)); closer = closer || a; tackled.push(a); namesI.push(wname(id)); }
+            });
+            if (!p.dtd && !closer) closer = nearestTo(chasers, exI, eyI, tRet) || null;
+            chasers.forEach(function(a){
+              if (a === closer && !p.dtd) { if (a.kf[a.kf.length-1][0] < tRet - 1e-6) go(a, tRet, exI + 1.9, eyI + (eyI < W/2 ? 1 : -1)*1.4); return; }
+              if (tackled.indexOf(a) >= 0) return;
+              var A = at(a, tCatch + 0.3), reach = p.dtd ? 0.55 : 0.8;
+              go(a, tRet, A[0] + (exI - A[0])*reach + (p.dtd ? 3 : 1.2), A[1] + (eyI - A[1])*reach);
+            });
+            end = tRet + 0.7;
+            events.push({t:tCatch, text:'INTERCEPTED', x:cx, y:cy, kind:'bad', turn:true,
+                         sub: known(p.ii) ? wname(p.ii) + (who[p.ii][2] ? ' · ' + who[p.ii][2] : '') : ''});
+            if (p.dtd) events.push({t:tRet, text:'PICK-SIX', x:exI, y:eyI, kind:'bad', sub: known(p.ii) ? 'TD · ' + wname(p.ii) : 'TOUCHDOWN'});
+            else if (tb) events.push({t:tRet, text:'TOUCHBACK', x:exI, y:eyI, kind:'neutral'});
+            else if (p.ry != null) events.push({t:tRet, text: ry ? 'RETURN +' + ry : 'NO RETURN', x:exI, y:eyI, kind:'neutral',
+                              sub: (oob ? 'PUSHED OB' : namesI.length ? 'TACKLE' : '') + (namesI.length ? (oob ? ' · ' : ' · ') + namesI.join(', ') : '')});
           } else if (!p.c) {
             if (nearest) go(nearest, tCatch, cx+0.9, cy+0.6);
+            var pdId = (p.pd || []).filter(known)[0];
+            if (pdId) tag(nearest, pdId);
             ball.push([tCatch+0.25, cx+1.2, cy+0.4]);
             end = tCatch + 0.8;
-            events.push({t:tCatch, text:'INCOMPLETE', x:cx, y:cy, kind:'neutral'});
+            events.push({t:tCatch, text:'INCOMPLETE', x:cx, y:cy, kind:'neutral', sub: pdId ? 'DEFENDED · ' + wname(pdId) : ''});
           } else {
             var ex2 = clampX(los + gain + (p.td?1:0)); if (p.td) ex2 = Math.max(ex2, 110.8);
             var ey2 = clampY(cy + (cy<W/2?-2:2));
@@ -552,8 +750,8 @@
             if (nearest){ go(nearest, tCatch+0.2, cx+1.5, cy+0.8); go(nearest, tEnd3, ex2+0.7, ey2+0.5); }
             pursue(coverers.filter(function(a){return a!==nearest;}), target, tEnd3, ex2, ey2, 0.6);
             end = tEnd3 + 0.4;
-            events.push({t:tEnd3, text: p.td?'TOUCHDOWN':('+'+gain), x:ex2, y:ey2, kind:p.td?'good':'neutral'});
-            if (p.fl) { ball.push([tEnd3+0.35, ex2+1.5, ey2-1.5]); events.push({t:tEnd3+0.2, text:'FUMBLE', x:ex2, y:ey2-3, kind:'bad'}); }
+            events.push({t:tEnd3, text: p.td&&!p.dtd?'TOUCHDOWN':('+'+gain), x:ex2, y:ey2, kind:p.td&&!p.dtd?'good':'neutral', sub: stopSub(tEnd3, ex2, ey2)});
+            if (p.fl) { events.push({t:tEnd3+0.2, text:'FUMBLE', x:ex2, y:ey2-3, kind:'bad'}); fumbleTail(tEnd3, ex2, ey2); }
           }
           } // end as-played outcome
         }
@@ -563,7 +761,9 @@
     ball.sort(function(x,y){return x[0]-y[0];});
     var fdx = p.tg ? Math.min(110, los + p.tg) : null;
     var zones = roles.filter(function(r){ return r.kind==='zone'; }).map(function(r){ return {x:r.lm[0], y:r.lm[1], r:r.label==='deep'?7:4.5}; });
-    return { p:p, los:los, fd:fdx, actors:actors, ball:ball, events:events, dur:end, off:p.off, def:p.def,
+    var cast = [], seen = {};
+    actors.forEach(function(a){ if (a.pid && !seen[a.pid]){ seen[a.pid] = 1; cast.push({id:a.pid, side:a.side}); } });
+    return { p:p, los:los, fd:fdx, actors:actors, ball:ball, events:events, dur:end, off:p.off, def:p.def, who:who, cast:cast,
              sim: S ? simInfo : null, simKey: S ? simKey : '', zones: zones,
              diagram: boardDiagram() };
 
@@ -777,7 +977,7 @@
     }
   }
 
-  if (/[?&]pbdebug\b/.test(location.search)) window.__pb = { buildScene: buildScene, presets: PRESET_ORDER, available: simAvailable };
+  if (/[?&]pbdebug\b/.test(location.search)) window.__pb = { buildScene: buildScene, presets: PRESET_ORDER, available: simAvailable, hits: function(){ return anim.scene && anim.scene.hits; } };
 
   function ease(u){ return u<0.5 ? 2*u*u : 1-Math.pow(-2*u+2,2)/2; }
   function sample(kf, t){
@@ -937,26 +1137,63 @@
       c.fillStyle = rgba(defC, 0.13); c.fill();
       c.setLineDash([5,4]); c.lineWidth = 1.2; c.strokeStyle = rgba(defC, 0.55); c.stroke(); c.setLineDash([]);
     });
+    var turnedAt = Infinity;
+    scene.events.forEach(function(e){ if (e.turn && e.t < turnedAt) turnedAt = e.t; });
+    var drawn = [];
     scene.actors.forEach(function(a){
-      var q = sample(a.kf, t);
-      c.beginPath(); c.arc(X(q[0]), Y(q[1]), r, 0, Math.PI*2);
-      if (a.side==='off'){ c.fillStyle=offC; c.fill(); c.lineWidth=1.5; c.strokeStyle='#fff'; c.stroke(); }
-      else { c.fillStyle='rgba(11,11,13,.55)'; c.fill(); c.lineWidth=2.5; c.strokeStyle=defC; c.stroke();
-        if (a.ring){ c.beginPath(); c.arc(X(q[0]),Y(q[1]), r+3.5, 0, Math.PI*2); c.lineWidth=1.5; c.strokeStyle='#fff'; c.stroke(); } }
+      var q = sample(a.kf, t), P = a.pid && scene.who && scene.who[a.pid], rr = P ? r*1.45 : r;
+      // a player who has the ball after a turnover wears the other team's colors
+      var side = a.side;
+      c.beginPath(); c.arc(X(q[0]), Y(q[1]), rr, 0, Math.PI*2);
+      if (side==='off'){ c.fillStyle=offC; c.fill(); c.lineWidth=1.5; c.strokeStyle='#fff'; c.stroke(); }
+      else { c.fillStyle= P ? rgba(defC, 0.9) : 'rgba(11,11,13,.55)'; c.fill(); c.lineWidth=2.5; c.strokeStyle= P ? '#fff' : defC; c.stroke();
+        if (a.ring){ c.beginPath(); c.arc(X(q[0]),Y(q[1]), rr+3.5, 0, Math.PI*2); c.lineWidth=1.5; c.strokeStyle='#fff'; c.stroke(); } }
+      if (P){
+        drawn.push({id:a.pid, x:X(q[0]), y:Y(q[1]), r:rr});
+        if (P[1] != null && rr >= 6){
+          var fs = Math.max(8, rr*1.05);
+          c.font = '700 '+fs+'px "Roboto Mono", monospace'; c.textAlign='center'; c.textBaseline='middle';
+          c.lineWidth = 2.5; c.strokeStyle = 'rgba(0,0,0,.65)'; c.strokeText(String(P[1]), X(q[0]), Y(q[1])+0.5);
+          c.fillStyle = '#fff'; c.fillText(String(P[1]), X(q[0]), Y(q[1])+0.5);
+        }
+      }
     });
+    scene.hits = drawn;
     var b = sample(scene.ball, t);
     var turned = scene.events.some(function(e){ return e.turn && t>=e.t; });
-    c.save(); c.translate(X(b[0]), Y(b[1])); c.rotate(-0.35);
+    // the ball rides just off a numbered carrier's shoulder so his number stays readable
+    var bx = X(b[0]), by_ = Y(b[1]);
+    drawn.forEach(function(h){ if (Math.hypot(bx-h.x, by_-h.y) < h.r*1.1){ bx = h.x + h.r*0.85; by_ = h.y - h.r*0.85; } });
+    c.save(); c.translate(bx, by_); c.rotate(-0.35);
     c.beginPath(); c.ellipse(0,0, r*0.95, r*0.6, 0, 0, Math.PI*2);
     c.fillStyle = turned ? defC : '#8b4513'; c.fill(); c.lineWidth=1.5; c.strokeStyle='#fff'; c.stroke(); c.restore();
+    var pills = [];
     scene.events.forEach(function(e){
       if (t < e.t) return;
-      var label = e.text, fs = Math.min(30, Math.max(12, view.px*2.1));
+      var label = e.text, fs = Math.min(30, Math.max(12, view.px*2.1)), sfs = Math.max(10, fs*0.52), sub = e.sub || '';
       c.font = '400 '+fs+'px Anton, Impact, sans-serif'; c.textAlign='center'; c.textBaseline='bottom';
-      var w = c.measureText(label).width + 14, lx = Math.max(w/2+4, Math.min(view.w-w/2-4, X(e.x))), ly = Math.max(fs+12, Y(e.y)-r-6);
+      var w = c.measureText(label).width + 14, subH = sub ? sfs + 5 : 0;
+      if (sub){ c.font = '700 '+sfs+'px "Roboto Mono", monospace'; w = Math.max(w, c.measureText(sub).width + 14); }
+      var lx = Math.max(w/2+4, Math.min(view.w-w/2-4, X(e.x))), ly = Y(e.y)-r-6;
+      // near the top edge the label would cover the players it describes, so it slides to the side of them
+      if (ly - fs - 6 - subH < 4){
+        var H = fs + 8 + subH, b0 = sample(scene.ball, Math.max(0, e.t - 0.5)), b1 = sample(scene.ball, e.t);
+        var left = Math.abs(b1[0]-b0[0]) > 0.3 ? b1[0] < b0[0] : X(e.x) > view.w/2;   // the side the ball is heading: open field
+        lx = Math.max(w/2+4, Math.min(view.w-w/2-4, X(e.x) + (left ? -1 : 1)*(w/2 + r*3.6)));
+        ly = Math.max(view.w < 560 ? 84 : 44, Y(e.y) - H/2) + fs + 6 + subH;   // 44px keeps clear of the badge and zoom buttons
+      }
       c.fillStyle = e.kind==='good' ? 'rgba(22,101,52,.95)' : e.kind==='bad' ? 'rgba(153,27,27,.95)' : 'rgba(11,11,13,.85)';
-      roundRect(c, lx-w/2, ly-fs-6, w, fs+8, 5); c.fill();
-      c.fillStyle='#fff'; c.fillText(label, lx, ly);
+      // labels never stack on top of each other: a later one slides down past the earlier one
+      var ph = fs + 8 + subH;
+      for (var pass_ = 0; pass_ < 4; pass_++){
+        var hit_ = pills.filter(function(q){ return lx-w/2 < q.x+q.w && lx+w/2 > q.x && ly-fs-6-subH < q.y+q.h && ly-fs-6-subH+ph > q.y; })[0];
+        if (!hit_) break;
+        ly = hit_.y + hit_.h + 4 + fs + 6 + subH;
+      }
+      pills.push({x:lx-w/2, y:ly-fs-6-subH, w:w, h:ph});
+      roundRect(c, lx-w/2, ly-fs-6-subH, w, fs+8+subH, 5); c.fill();
+      c.font = '400 '+fs+'px Anton, Impact, sans-serif'; c.fillStyle='#fff'; c.fillText(label, lx, ly-subH);
+      if (sub){ c.font = '700 '+sfs+'px "Roboto Mono", monospace'; c.fillStyle='rgba(255,255,255,.92)'; c.fillText(sub, lx, ly-1); }
     });
     drawInk();
   }
@@ -1075,6 +1312,23 @@
     var p = local(e); setZoom(view.zoom * Math.exp(-Math.max(-120, Math.min(120, e.deltaY)) * 0.006), p[0], p[1]);
   }, { passive:false });
   cv.addEventListener('dblclick', function(){ if (ink.on) return; if (view.zoom > 1.001){ fitView(anim.scene); redraw(); } else { frameView(anim.scene, true); redraw(); } });
+
+  // click a numbered circle on the field
+  var downAt = null;
+  cv.addEventListener('pointerdown', function(e){ downAt = local(e); });
+  cv.addEventListener('click', function(e){
+    if (OVERLAY || ink.on || !anim.scene || !anim.scene.hits) return;
+    var q = local(e); if (downAt && Math.hypot(q[0]-downAt[0], q[1]-downAt[1]) > 6) return;
+    var best = null, bd = 1e9;
+    anim.scene.hits.forEach(function(h){ var d = Math.hypot(q[0]-h.x, q[1]-h.y); if (d <= Math.max(h.r*1.5, 16) && d < bd){ bd = d; best = h; } });
+    if (best) openProfile(best.id, null);
+  });
+  cv.addEventListener('pointermove', function(e){
+    if (OVERLAY || ink.on || e.buttons || !anim.scene || !anim.scene.hits) return;
+    var q = local(e), on = anim.scene.hits.some(function(h){ return Math.hypot(q[0]-h.x, q[1]-h.y) <= Math.max(h.r*1.5, 16); });
+    cv.style.cursor = on ? 'pointer' : (view.zoom > 1.001 ? 'grab' : '');
+  });
+
 
   // ---------- keyboard ----------
   // Only while focus is inside the play browser, so the homepage scrolls normally.
