@@ -477,6 +477,11 @@
     function known(id){ return id && who[id] ? id : null; }
     function tag(a, id){ if (a && known(id) && !a.pid) a.pid = id; return a; }
     function wname(id){ var w = who[id]; return w ? ((w[1]!=null ? '#'+w[1]+' ' : '') + w[0]) : ''; }
+    // run toward (x,y) from tFrom, getting only as far as a real player could by tTo
+    function runToward(a, tFrom, tTo, x, y, v){
+      var A = at(a, tFrom), dx = x - A[0], dy = y - A[1], d = Math.hypot(dx, dy), f = d > 0 ? Math.min(1, (v || 8)*(tTo - tFrom)/d) : 1;
+      put(a, tTo, A[0] + dx*f, A[1] + dy*f, tFrom);
+    }
     function untagged(list){ return list.filter(function(a){ return !a.pid; }); }
     function nearestTo(list, x, y, t){
       var best = null, bd = 1e9;
@@ -485,16 +490,15 @@
     }
     // Names who made the stop, and walks that circle to the ball carrier. Tackles by the QB or the
     // target reuse their own circle; anyone else takes the nearest placeholder on the right team.
+    // Named players who must be at a spot at a moment (tacklers, pass breakups). They're matched to a
+    // circle AFTER the speed governor runs, picking whoever could really get there, so nobody teleports.
+    var wants = [];
     function tackle(tEnd, x, y){
       var names = [], ids = (p.tk || []).filter(known).slice(0, 2);
       ids.forEach(function(id, ix){
-        var a = actors.filter(function(q){ return q.pid === id; })[0];
-        if (!a){
-          var mine = who[id][2] === p.off;
-          a = nearestTo(mine ? ol.concat(qb, backs, recs) : defense, x, y, tEnd);
-          tag(a, id);
-        }
-        if (a) put(a, tEnd, x + 1.7, y + (ix ? 2.4 : 0.9), Math.max(T0, tEnd - 1.0));
+        var a = actors.filter(function(q){ return q.pid === id; })[0], spot = [x + 1.7, y + (ix ? 2.4 : 0.9)];
+        if (a) put(a, tEnd, spot[0], spot[1], Math.max(T0, tEnd - 1.0));
+        else wants.push({id:id, t:tEnd, x:spot[0], y:spot[1], pool: who[id][2] === p.off ? ol.concat(qb, backs, recs) : defense});
         names.push(wname(id));
       });
       return names;
@@ -508,11 +512,11 @@
     function fumbleTail(tAt, x, y){
       var fx = clampX(x + 1.5), fy = clampY(y - 1.5), tRec = tAt + 0.55;
       ball.push([tAt + 0.35, fx, fy]);
-      var ra = nearestTo(defense, fx, fy, tAt + 0.35);
-      tag(ra, (p.fr || [])[0]);
-      var fry = p.fry || 0, exF = p.dtd ? 8.8 : clampX(fx - fry), eyF = p.dtd ? clampY(fy + (W/2 - fy)*0.6) : clampY(fy + (W/2 - fy)*0.2);
-      var tFin = tRec + (fry || p.dtd ? Math.max(0.5, Math.abs(fx - exF)*0.09) : 0.2);
-      if (ra){ put(ra, tRec, fx, fy, tAt + 0.2); go(ra, tFin, exF, eyF); }
+      var fry = p.fry || 0, exF = p.dtd ? 8.8 : clampX(fx - fry);
+      var eyF = p.dtd ? clampY(fy + (W/2 - fy)*0.6) : fry ? clampY(fy + (W/2 - fy)*0.2) : fy;
+      var tFin = tRec + Math.max(fry || p.dtd ? 0.5 : 0.2, Math.hypot(fx - exF, fy - eyF)/8.5);
+      // the man who scoops it is chosen after the speed governor, like a tackler
+      wants.push({id: known((p.fr || [])[0]), t: tRec, x: fx, y: fy, pool: defense, then: [[tFin, exF, eyF]], lead: 1.2});
       ball.push([tRec, fx, fy],[tFin, exF, eyF]);
       var who1 = known((p.fr || [])[0]), ff = known((p.ff || [])[0]);
       events.push({t:tFin, text: p.dtd ? 'FUMBLE-SIX' : (fry ? 'RETURN +'+fry : 'RECOVERED'), x:exF, y:eyF, kind:'bad', turn:true,
@@ -523,7 +527,7 @@
     // --- offense alignment (illustrative) ---
     var ol = [-2.2,-1.1,0,1.1,2.2].map(function(d){ return actor('off', los-0.7, by+d); });
     var qbDepth = {U:1.1, P:4, S:5}[p.qbl] || 5;
-    var qb = actor('off', los-qbDepth, by);
+    var qb = actor('off', los-qbDepth, by); qb.anchor = true;
     var nBack = p.bf!=null ? Math.min(p.bf,3) : 1;
     var backs = [];
     var backSpots = p.qbl==='U' ? [[los-7,by],[los-4.2,by],[los-5,by+2.5]]
@@ -577,13 +581,14 @@
 
     if (p.ty==='run') {
       var carrier = backs[0] || qb;
-      tag(carrier, p.ui);
+      tag(carrier, p.ui); carrier.anchor = true;
       var side = p.rl==='L' ? -1 : p.rl==='R' ? 1 : 0;
       var gapOff = side * ({guard:1.6, tackle:3.3, end:5.6}[p.rg] || (side?3.3:0));
       var hole = [los-0.3, by+gapOff];
       var tHand = T0+0.55, tHole = T0+1.15;
-      var ex = clampX(los + gain + (p.td ? 1 : 0));
-      if (p.td) ex = Math.max(ex, 110.8);
+      var offTD = p.td && !p.dtd;           // a defensive score is not the runner's touchdown
+      var ex = clampX(los + gain + (offTD ? 1 : 0));
+      if (offTD) ex = Math.max(ex, 110.8);
       var ey = clampY(by + gapOff*1.5);
       var tEnd = tHole + Math.max(0.6, Math.abs(gain)*0.11);
       if (carrier !== qb) { go(qb, T0+0.5, qb.kf[0][1]-0.6, by+(side||1)*-0.6); go(qb, tEnd, qb.kf[0][1]-1.5, by); }
@@ -655,11 +660,11 @@
         var side2 = p.rl==='L' ? -1 : p.rl==='R' ? 1 : (by>W/2?-1:1);
         var tBreak = tThrow + 0.2;
         var sx2 = clampX(los + gain), sy2 = clampY(by + side2*9);
-        var tEnd2 = tBreak + Math.max(0.7, Math.abs(gain)*0.11 + 0.4);
+        var tEnd2 = tBreak + Math.max(0.7, Math.hypot(((p.td&&!p.dtd)?Math.max(sx2,110.8):sx2) - (qx+0.5), sy2 - (by + side2*3))/8.5 + 0.3);
         tag(qb, p.ui || p.qi);
         go(qb, tBreak, qx+0.5, by + side2*3);
-        go(qb, tEnd2, p.td?Math.max(sx2,110.8):sx2, sy2);
-        ball.push([tBreak, qx+0.8, by+side2*3],[tEnd2, p.td?Math.max(sx2,110.8):sx2, sy2]);
+        go(qb, tEnd2, (p.td&&!p.dtd)?Math.max(sx2,110.8):sx2, sy2);
+        ball.push([tBreak, qx+0.8, by+side2*3],[tEnd2, (p.td&&!p.dtd)?Math.max(sx2,110.8):sx2, sy2]);
         rushers.forEach(function(a){ go(a, tBreak, qx+2, by+side2*1.5); });
         routes(recs, los, tEnd2, by);
         pursue(defense.filter(function(a){return rushers.indexOf(a)<0;}), qb, tEnd2, sx2, sy2, 1.0);
@@ -682,7 +687,7 @@
           var target = recs.slice().sort(function(a,b){ return Math.abs(a.kf[0][2]-cy)-Math.abs(b.kf[0][2]-cy); })[0] || backs[0];
           var others = recs.filter(function(r){ return r!==target; });
           if (target) {
-            tag(target, p.ri);
+            tag(target, p.ri); target.anchor = true;
             go(target, tThrow, stemX, (target.kf[0][2]*0.4 + cy*0.6));
             go(target, tCatch, cx, cy);
           }
@@ -705,29 +710,36 @@
                     : tb ? pickY
                     : oob ? (pickY < W/2 ? 1.3 : W - 1.3)
                     : clampY(pickY + (W/2 - pickY)*Math.min(0.5, Math.abs(ry)/60));
-            var tRet = tCatch + 0.4 + (ry || p.dtd ? Math.max(0.6, Math.abs(pickX - exI)*0.09) : 0.25);
+            var tRet = tCatch + 0.4 + Math.max(ry || p.dtd ? 0.6 : 0.25, Math.hypot(pickX - exI, pickY - eyI)/8.5);
+            // Who stops him comes first: the data says he got there, so the return lasts long enough
+            // for him to run there at a real player's speed (never a teleport).
+            var chasers = ol.concat(qb, backs, recs), tackled = [], namesI = [];
+            var side = eyI < W/2 ? 1 : -1;
+            var tkIds = p.dtd ? [] : (p.tk || []).filter(known).slice(0, 2);
+            tkIds.forEach(function(id, ix){
+              var a = chasers.filter(function(q){ return q.pid === id; })[0] || nearestTo(chasers, exI, eyI, tCatch);
+              if (!a) return;
+              tag(a, id); a.anchor = true;
+              var A = at(a, tCatch), spot = [exI + 1.9, eyI + side*(ix ? 3.2 : 1.4)];
+              tRet = Math.max(tRet, tCatch + 0.3 + Math.hypot(spot[0]-A[0], spot[1]-A[1])/8.5);
+              tackled.push({a:a, spot:spot}); namesI.push(wname(id));
+            });
             var midX = (pickX + exI)/2, midY = (pickY + eyI)/2 + (pickY < W/2 ? -1 : 1);
-            if (nearest){ go(nearest, tCatch, pickX, pickY); go(nearest, tCatch + 0.4, pickX - 0.7, pickY); go(nearest, tRet - (tRet-tCatch-0.4)/2, midX, midY); go(nearest, tRet, exI, eyI); }
+            if (nearest){ nearest.anchor = true; go(nearest, tCatch, pickX, pickY); go(nearest, tCatch + 0.4, pickX - 0.7, pickY); go(nearest, tRet - (tRet-tCatch-0.4)/2, midX, midY); go(nearest, tRet, exI, eyI); }
             ball.push([tCatch + 0.4, pickX - 0.7, pickY],[tRet - (tRet-tCatch-0.4)/2, midX, midY],[tRet, exI, eyI]);
-            // his teammates form up ahead of the return
+            tackled.forEach(function(k){ put(k.a, tRet, k.spot[0], k.spot[1], tCatch + 0.3); });
+            // everyone else reacts to the pick and runs toward the ball; the speed governor at the end
+            // keeps them to real running speed, so on a quick play most of them barely get going
+            var done = tackled.map(function(k){ return k.a; });
+            chasers.forEach(function(a){
+              if (done.indexOf(a) >= 0) return;
+              runToward(a, tCatch + 0.3, tRet, exI + (p.dtd ? 3 : 1.5), eyI + side*1.5);
+            });
+            // his teammates turn and head the same way to block for him
             defense.forEach(function(d){
               if (d === nearest) return;
               var D = at(d, tCatch);
-              put(d, tRet, D[0] + (exI - D[0])*0.45, D[1] + (eyI - D[1])*0.45, tCatch);
-            });
-            // the offense chases; the named tackler (or the nearest man) finishes it
-            var chasers = ol.concat(qb, backs, recs), tackled = [];
-            var tkIds = (p.tk || []).filter(known).slice(0, 2), closer = null, namesI = [];
-            tkIds.forEach(function(id, ix){
-              var a = chasers.filter(function(q){ return q.pid === id; })[0] || nearestTo(chasers, exI, eyI, tRet);
-              if (a){ tag(a, id); put(a, tRet, exI + 1.9, eyI + (eyI < W/2 ? 1 : -1)*(ix ? 3.2 : 1.4), tCatch + 0.3); closer = closer || a; tackled.push(a); namesI.push(wname(id)); }
-            });
-            if (!p.dtd && !closer) closer = nearestTo(chasers, exI, eyI, tRet) || null;
-            chasers.forEach(function(a){
-              if (a === closer && !p.dtd) { put(a, tRet, exI + 1.9, eyI + (eyI < W/2 ? 1 : -1)*1.4, tCatch + 0.3); return; }
-              if (tackled.indexOf(a) >= 0) return;
-              var A = at(a, tCatch + 0.3), reach = p.dtd ? 0.55 : 0.8;
-              put(a, tRet, A[0] + (exI - A[0])*reach + (p.dtd ? 3 : 1.2), A[1] + (eyI - A[1])*reach, tCatch + 0.3);
+              runToward(d, tCatch + 0.2, tRet, D[0] + (exI - D[0])*0.6, D[1] + (eyI - D[1])*0.45);
             });
             end = tRet + 0.7;
             events.push({t:tCatch, text:'INTERCEPTED', x:cx, y:cy, kind:'bad', turn:true,
@@ -739,12 +751,12 @@
           } else if (!p.c) {
             if (nearest) go(nearest, tCatch, cx+0.9, cy+0.6);
             var pdId = (p.pd || []).filter(known)[0];
-            if (pdId) tag(nearest, pdId);
+            if (pdId) wants.push({id:pdId, t:tCatch, x:cx+0.9, y:cy+0.6, pool:defense});
             ball.push([tCatch+0.25, cx+1.2, cy+0.4]);
             end = tCatch + 0.8;
             events.push({t:tCatch, text:'INCOMPLETE', x:cx, y:cy, kind:'neutral', sub: pdId ? 'DEFENDED · ' + wname(pdId) : ''});
           } else {
-            var ex2 = clampX(los + gain + (p.td?1:0)); if (p.td) ex2 = Math.max(ex2, 110.8);
+            var ex2 = clampX(los + gain + (p.td&&!p.dtd?1:0)); if (p.td&&!p.dtd) ex2 = Math.max(ex2, 110.8);
             var ey2 = clampY(cy + (cy<W/2?-2:2));
             var tEnd3 = tCatch + Math.max(0.35, Math.abs(ex2-cx)*0.1);
             if (target) go(target, tEnd3, ex2, ey2);
@@ -760,6 +772,37 @@
       }
     }
     actors.forEach(function(a){ var k=a.kf[a.kf.length-1]; if (k[0]<end) a.kf.push([end,k[1],k[2]]); a.kf.sort(function(x,y){return x[0]-y[0];}); });
+    // SPEED GOVERNOR (as played only). Placeholder circles can't outrun a real player: a move that
+    // would need more than ~8 yd/s (average over the move) only gets as far as he could run and he
+    // keeps going from there. Named players and whoever has the ball are exempt: the data puts them
+    // where they are. The simulation keeps its own timing because its verdict is measured from it.
+    if (!S) actors.forEach(function(a){
+      if (a.anchor || a.pid) return;
+      var px = a.kf[0][1], py = a.kf[0][2];
+      for (var i = 1; i < a.kf.length; i++){
+        var k = a.kf[i], dt = Math.max(0, k[0] - a.kf[i-1][0]), dx = k[1]-px, dy = k[2]-py, d = Math.hypot(dx, dy), cap = 8*dt;
+        if (d > cap){ var f = d > 0 ? cap/d : 0; k[1] = px + dx*f; k[2] = py + dy*f; }
+        px = k[1]; py = k[2];
+      }
+    });
+    wants.forEach(function(w){
+      // start his pursuit as late as possible but early enough that he can get there at ~8.5 yd/s
+      var t0, best = null, bv;
+      for (var lead = (w.lead || 1.6); ; lead += 0.2){
+        t0 = Math.max(T0, w.t - lead); best = null; bv = 1e9;
+        w.pool.forEach(function(a){ if (a.pid || a.claimed) return; var Q = at(a, t0), v = Math.hypot(Q[0]-w.x, Q[1]-w.y); if (v < bv){ bv = v; best = a; } });
+        if (!best || bv/(w.t - t0) <= 8.5 || t0 <= T0) break;
+      }
+      if (!best) return;
+      var Q = at(best, t0);
+      best.claimed = true;
+      if (w.id) tag(best, w.id);
+      best.kf = best.kf.filter(function(k){ return k[0] < t0 - 1e-6; });
+      best.kf.push([t0, Q[0], Q[1]], [w.t, clampX(w.x), clampY(w.y)]);
+      (w.then || []).forEach(function(k){ best.kf.push([k[0], clampX(k[1]), clampY(k[2])]); });
+      var last = best.kf[best.kf.length-1];
+      if (end > last[0] + 1e-6) best.kf.push([end, last[1], last[2]]);
+    });
     ball.sort(function(x,y){return x[0]-y[0];});
     var fdx = p.tg ? Math.min(110, los + p.tg) : null;
     var zones = roles.filter(function(r){ return r.kind==='zone'; }).map(function(r){ return {x:r.lm[0], y:r.lm[1], r:r.label==='deep'?7:4.5}; });
