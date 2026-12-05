@@ -52,7 +52,7 @@ jobs:
         run: |
           git config user.name "afcn-data-bot"
           git config user.email "afcn-data-bot@users.noreply.github.com"
-          git add data/plays
+          git add data/plays data/players
           if git diff --cached --quiet; then
             echo "No new plays."
           else

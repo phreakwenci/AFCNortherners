@@ -225,6 +225,11 @@ point is to find out whether the automatic refresh actually fires, so Jan can di
    from `schedule.json` that is final. If any AFC North game is missing, run the "Refresh play data" workflow
    (`gh api -X POST repos/phreakwenci/AFCNortherners/actions/workflows/refresh-plays.yml/dispatches -f ref=main`), wait ~1 minute,
    and re-check. (Its Tuesday-only schedule never ran for Week 12, so don't assume it did.)
+   The same workflow also writes `data/players/<season>/<TEAM>.json` (player game logs for the Playbook's click-a-circle
+   profiles) and each game file carries a `who` table (names + jersey numbers). If a Playbook circle's profile says
+   "Season stats show up after the next data refresh", the refresh hasn't run since that feature shipped: dispatch it.
+   Jersey numbers come from the play text ("13-C.Rush") first, then the nflverse roster. Never invent a number for an
+   unnamed circle: only players the play data names (QB, target, carrier, tackler, sacker, interceptor...) get one.
    Then look at `https://afcnortherners.com/season.html` in a browser (Playwright; only afcnortherners.com is reachable, so abort other hosts)
    and confirm the leaderboard text matches what you just graded. Mention any mismatch in the prep note.
 3. Email Jan a 5-line prep note for tonight's show: this week's pick standings (who went 3-0, who went 0-3), the season
