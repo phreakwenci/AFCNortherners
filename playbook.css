@@ -183,3 +183,12 @@ html.pb-overlay #pb.pb-inking .pb-ink{opacity:1}
 .pb-guide-fine{color:var(--pb-faint);font-size:.82rem}
 .pb-guide kbd{display:inline-block;background:#0c0c0f;border:1px solid var(--pb-line);border-bottom-width:2px;border-radius:5px;padding:0 6px;font-family:var(--pb-mono);font-size:.8rem;color:var(--pb-fg)}
 @media (max-width:640px){.pb-guide-steps{grid-template-columns:1fr}}
+
+/* guide: neutral + AFC North-inclusive (no single team's color) */
+.pb-guide{--pb-accent:#f2f2f4;position:relative;overflow:hidden}
+.pb-guide::before{content:"";display:block;height:4px;background:linear-gradient(90deg,#FF3C00 0 25%,#9E7CF4 25% 50%,#FFB612 50% 75%,#FB4F14 75% 100%)}
+.pb-guide>summary:hover{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.pb-guide-badge{background:#f2f2f4;color:#111}
+.pb-guide-steps li i{color:#fff}
+.pb-gn{background:#2a2a31;color:#fff;border:1px solid #4a4a55}
+.pb-try:hover{border-color:#fff;color:#fff}
