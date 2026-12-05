@@ -258,3 +258,5 @@ html.pb-overlay #pb.pb-inking .pb-ink{opacity:1}
 @media (prefers-reduced-motion:reduce){
   .pb-guide-badge,.pb-guide-badge::after,.pb-guide-label{animation:none!important}
 }
+
+.pb-guide-route{overflow:visible}
