@@ -1,6 +1,6 @@
 {
  "draftYear": 2027,
- "updated": "2026-12-05T21:17:30+00:00",
+ "updated": "2026-12-06T21:17:56+00:00",
  "projected": true,
  "note": "If the season ended today. Tiebreakers approximate.",
  "order": [
@@ -8,21 +8,21 @@
    "pick": 1,
    "abbr": "LAC",
    "team": "Los Angeles Chargers",
-   "record": "1-10",
+   "record": "1-11",
    "afcNorth": false
   },
   {
    "pick": 2,
-   "abbr": "TEN",
-   "team": "Tennessee Titans",
+   "abbr": "MIA",
+   "team": "Miami Dolphins",
    "record": "1-10",
    "afcNorth": false
   },
   {
    "pick": 3,
-   "abbr": "MIA",
-   "team": "Miami Dolphins",
-   "record": "1-10",
+   "abbr": "TEN",
+   "team": "Tennessee Titans",
+   "record": "2-10",
    "afcNorth": false
   },
   {
@@ -55,22 +55,22 @@
   },
   {
    "pick": 8,
-   "abbr": "TB",
-   "team": "Tampa Bay Buccaneers",
-   "record": "3-8",
-   "afcNorth": false
-  },
-  {
-   "pick": 9,
    "abbr": "BAL",
    "team": "Baltimore Ravens",
    "record": "4-8",
    "afcNorth": true
   },
   {
-   "pick": 10,
+   "pick": 9,
    "abbr": "NYJ",
    "team": "New York Jets",
+   "record": "4-8",
+   "afcNorth": false
+  },
+  {
+   "pick": 10,
+   "abbr": "TB",
+   "team": "Tampa Bay Buccaneers",
    "record": "4-8",
    "afcNorth": false
   },
@@ -106,7 +106,7 @@
    "pick": 15,
    "abbr": "WSH",
    "team": "Washington Commanders",
-   "record": "5-5-1",
+   "record": "5-6-1",
    "afcNorth": false
   },
   {
@@ -153,17 +153,17 @@
   },
   {
    "pick": 22,
+   "abbr": "NYG",
+   "team": "New York Giants",
+   "record": "7-4-1",
+   "afcNorth": false
+  },
+  {
+   "pick": 23,
    "abbr": "PIT",
    "team": "Pittsburgh Steelers",
    "record": "7-4",
    "afcNorth": true
-  },
-  {
-   "pick": 23,
-   "abbr": "NYG",
-   "team": "New York Giants",
-   "record": "7-3-1",
-   "afcNorth": false
   },
   {
    "pick": 24,
@@ -225,7 +225,7 @@
    "pick": 32,
    "abbr": "SF",
    "team": "San Francisco 49ers",
-   "record": "10-1",
+   "record": "11-1",
    "afcNorth": false
   }
  ]
