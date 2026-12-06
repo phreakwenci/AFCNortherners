@@ -1,6 +1,6 @@
 {
  "draftYear": 2027,
- "updated": "2026-12-06T21:17:56+00:00",
+ "updated": "2026-12-06T23:01:39+00:00",
  "projected": true,
  "note": "If the season ended today. Tiebreakers approximate.",
  "order": [
@@ -43,14 +43,14 @@
    "pick": 6,
    "abbr": "ATL",
    "team": "Atlanta Falcons",
-   "record": "3-8",
+   "record": "3-9",
    "afcNorth": false
   },
   {
    "pick": 7,
    "abbr": "NO",
    "team": "New Orleans Saints",
-   "record": "3-8",
+   "record": "3-9",
    "afcNorth": false
   },
   {
@@ -111,23 +111,23 @@
   },
   {
    "pick": 16,
-   "abbr": "CLE",
-   "team": "Cleveland Browns",
+   "abbr": "NE",
+   "team": "New England Patriots",
    "record": "6-5",
-   "afcNorth": true
+   "afcNorth": false
   },
   {
    "pick": 17,
-   "abbr": "GB",
-   "team": "Green Bay Packers",
+   "abbr": "SEA",
+   "team": "Seattle Seahawks",
    "record": "6-5",
    "afcNorth": false
   },
   {
    "pick": 18,
-   "abbr": "SEA",
-   "team": "Seattle Seahawks",
-   "record": "6-5",
+   "abbr": "GB",
+   "team": "Green Bay Packers",
+   "record": "7-5",
    "afcNorth": false
   },
   {
@@ -139,10 +139,10 @@
   },
   {
    "pick": 20,
-   "abbr": "NE",
-   "team": "New England Patriots",
-   "record": "6-5",
-   "afcNorth": false
+   "abbr": "CLE",
+   "team": "Cleveland Browns",
+   "record": "7-5",
+   "afcNorth": true
   },
   {
    "pick": 21,
@@ -167,37 +167,37 @@
   },
   {
    "pick": 24,
+   "abbr": "CIN",
+   "team": "Cincinnati Bengals",
+   "record": "8-4",
+   "afcNorth": true
+  },
+  {
+   "pick": 25,
+   "abbr": "JAX",
+   "team": "Jacksonville Jaguars",
+   "record": "8-4",
+   "afcNorth": false
+  },
+  {
+   "pick": 26,
    "abbr": "DEN",
    "team": "Denver Broncos",
    "record": "8-3",
    "afcNorth": false
   },
   {
-   "pick": 25,
+   "pick": 27,
    "abbr": "MIN",
    "team": "Minnesota Vikings",
    "record": "8-3",
    "afcNorth": false
   },
   {
-   "pick": 26,
+   "pick": 28,
    "abbr": "DET",
    "team": "Detroit Lions",
-   "record": "8-3",
-   "afcNorth": false
-  },
-  {
-   "pick": 27,
-   "abbr": "CIN",
-   "team": "Cincinnati Bengals",
-   "record": "8-3",
-   "afcNorth": true
-  },
-  {
-   "pick": 28,
-   "abbr": "JAX",
-   "team": "Jacksonville Jaguars",
-   "record": "8-3",
+   "record": "9-3",
    "afcNorth": false
   },
   {
@@ -211,7 +211,7 @@
    "pick": 30,
    "abbr": "CHI",
    "team": "Chicago Bears",
-   "record": "9-2",
+   "record": "10-2",
    "afcNorth": false
   },
   {
