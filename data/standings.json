@@ -1,6 +1,6 @@
 {
  "season": 2026,
- "updated": "2026-12-08T02:59:16+00:00",
+ "updated": "2026-12-08T10:03:49+00:00",
  "source": "nflverse",
  "note": "Computed from game results; NFL tiebreakers simplified.",
  "teams": [
@@ -316,16 +316,16 @@
    "conf": "NFC",
    "div": "NFC East",
    "w": 5,
-   "l": 7,
+   "l": 8,
    "t": 0,
-   "pct": 0.417,
+   "pct": 0.385,
    "seed": 11,
    "clincher": "",
-   "streak": "L1",
-   "pf": 375,
-   "pa": 351,
+   "streak": "L2",
+   "pf": 385,
+   "pa": 387,
    "divRecord": "2-2",
-   "confRecord": "2-6"
+   "confRecord": "2-7"
   },
   {
    "abbr": "PHI",
@@ -519,17 +519,17 @@
    "team": "Seattle Seahawks",
    "conf": "NFC",
    "div": "NFC West",
-   "w": 6,
+   "w": 7,
    "l": 5,
    "t": 0,
-   "pct": 0.545,
+   "pct": 0.583,
    "seed": 9,
    "clincher": "",
-   "streak": "L1",
-   "pf": 240,
-   "pa": 195,
+   "streak": "W1",
+   "pf": 276,
+   "pa": 205,
    "divRecord": "2-2",
-   "confRecord": "2-4"
+   "confRecord": "3-4"
   },
   {
    "abbr": "ARI",

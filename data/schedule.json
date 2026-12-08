@@ -1,8 +1,8 @@
 {
  "season": 2026,
- "updated": "2026-12-08T02:59:16+00:00",
+ "updated": "2026-12-08T10:03:49+00:00",
  "source": "nflverse",
- "currentWeek": 13,
+ "currentWeek": 14,
  "games": [
   {
    "id": "2026_01_NE_SEA",
@@ -2698,12 +2698,12 @@
    "date": "2026-12-08T01:15:00Z",
    "away": "DAL",
    "home": "SEA",
-   "awayScore": null,
-   "homeScore": null,
-   "state": "pre",
-   "completed": false,
-   "winner": null,
-   "detail": "",
+   "awayScore": 10,
+   "homeScore": 36,
+   "state": "post",
+   "completed": true,
+   "winner": "SEA",
+   "detail": "Final",
    "afcNorth": false
   },
   {
