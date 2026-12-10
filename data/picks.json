@@ -1,6 +1,6 @@
 {
  "season": 2026,
- "updated": "2026-12-10T00:42:55+00:00",
+ "updated": "2026-12-10T23:54:17+00:00",
  "note": "Maintained by the weekly picks jobs from the Notion 'Weekly Picks' database. One entry per AFC North game; picks are team abbreviations, scores optional. 'unconfirmed' lists hosts whose on-air pick attribution hasn't been confirmed yet.",
  "hosts": [
   {
@@ -484,13 +484,15 @@
     "Jan": "TB",
     "Rob": "TB",
     "ChrisD": "BAL",
-    "Chris": "BAL"
+    "Chris": "BAL",
+    "Gabe": "TB"
    },
    "scores": {
     "Jan": "24-20",
     "Rob": "21-18",
     "ChrisD": "16-10",
-    "Chris": "18-13"
+    "Chris": "18-13",
+    "Gabe": "21-17"
    },
    "unconfirmed": [
     "Jan",
@@ -507,13 +509,15 @@
     "Rob": "JAX",
     "Jan": "JAX",
     "Chris": "JAX",
-    "ChrisD": "JAX"
+    "ChrisD": "JAX",
+    "Gabe": "PIT"
    },
    "scores": {
     "Rob": "27-20",
     "Jan": "24-16",
     "Chris": "30-24",
-    "ChrisD": "21-10"
+    "ChrisD": "21-10",
+    "Gabe": "24-21"
    },
    "unconfirmed": [
     "Rob",
@@ -530,13 +534,15 @@
     "Rob": "KC",
     "ChrisD": "CIN",
     "Chris": "KC",
-    "Jan": "KC"
+    "Jan": "KC",
+    "Gabe": "KC"
    },
    "scores": {
     "Rob": "26-23",
     "ChrisD": "24-21",
     "Chris": "37-31",
-    "Jan": "24-20"
+    "Jan": "24-20",
+    "Gabe": "27-24"
    },
    "unconfirmed": [
     "Rob",
@@ -552,11 +558,13 @@
    "picks": {
     "Jan": "CLE",
     "Chris": "CLE",
-    "ChrisD": "CLE"
+    "ChrisD": "CLE",
+    "Gabe": "CLE"
    },
    "scores": {
     "Jan": "20-13",
-    "Chris": "25-10"
+    "Chris": "25-10",
+    "Gabe": "23-20"
    },
    "unconfirmed": [
     "Jan",
