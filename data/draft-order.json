@@ -1,6 +1,6 @@
 {
  "draftYear": 2027,
- "updated": "2026-12-14T04:25:09+00:00",
+ "updated": "2026-12-14T06:53:57+00:00",
  "projected": true,
  "note": "If the season ended today. Tiebreakers approximate.",
  "order": [
@@ -111,23 +111,23 @@
   },
   {
    "pick": 16,
+   "abbr": "GB",
+   "team": "Green Bay Packers",
+   "record": "7-6",
+   "afcNorth": false
+  },
+  {
+   "pick": 17,
    "abbr": "NE",
    "team": "New England Patriots",
    "record": "7-6",
    "afcNorth": false
   },
   {
-   "pick": 17,
+   "pick": 18,
    "abbr": "LAR",
    "team": "Los Angeles Rams",
    "record": "7-6",
-   "afcNorth": false
-  },
-  {
-   "pick": 18,
-   "abbr": "GB",
-   "team": "Green Bay Packers",
-   "record": "7-5",
    "afcNorth": false
   },
   {
@@ -209,15 +209,15 @@
   },
   {
    "pick": 30,
-   "abbr": "BUF",
-   "team": "Buffalo Bills",
-   "record": "10-2",
+   "abbr": "CHI",
+   "team": "Chicago Bears",
+   "record": "11-2",
    "afcNorth": false
   },
   {
    "pick": 31,
-   "abbr": "CHI",
-   "team": "Chicago Bears",
+   "abbr": "BUF",
+   "team": "Buffalo Bills",
    "record": "11-2",
    "afcNorth": false
   },

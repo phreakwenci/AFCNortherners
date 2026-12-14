@@ -1,6 +1,6 @@
 {
  "season": 2026,
- "updated": "2026-12-14T04:25:09+00:00",
+ "updated": "2026-12-14T06:53:57+00:00",
  "source": "nflverse",
  "currentWeek": 14,
  "games": [
@@ -2894,12 +2894,12 @@
    "date": "2026-12-14T01:20:00Z",
    "away": "BUF",
    "home": "GB",
-   "awayScore": null,
-   "homeScore": null,
-   "state": "pre",
-   "completed": false,
-   "winner": null,
-   "detail": "",
+   "awayScore": 40,
+   "homeScore": 37,
+   "state": "post",
+   "completed": true,
+   "winner": "BUF",
+   "detail": "Final",
    "afcNorth": false
   },
   {
