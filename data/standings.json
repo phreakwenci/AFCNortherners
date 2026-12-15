@@ -1,6 +1,6 @@
 {
  "season": 2026,
- "updated": "2026-12-14T12:49:02+00:00",
+ "updated": "2026-12-15T10:50:14+00:00",
  "source": "nflverse",
  "note": "Computed from game results; NFL tiebreakers simplified.",
  "teams": [
@@ -81,30 +81,13 @@
    "l": 4,
    "t": 0,
    "pct": 0.692,
-   "seed": 3,
+   "seed": 4,
    "clincher": "",
    "streak": "W1",
    "pf": 357,
    "pa": 271,
    "divRecord": "2-2",
    "confRecord": "6-3"
-  },
-  {
-   "abbr": "PIT",
-   "team": "Pittsburgh Steelers",
-   "conf": "AFC",
-   "div": "AFC North",
-   "w": 8,
-   "l": 4,
-   "t": 0,
-   "pct": 0.667,
-   "seed": 6,
-   "clincher": "",
-   "streak": "W2",
-   "pf": 254,
-   "pa": 216,
-   "divRecord": "2-2",
-   "confRecord": "5-3"
   },
   {
    "abbr": "CLE",
@@ -121,6 +104,23 @@
    "pf": 255,
    "pa": 259,
    "divRecord": "3-1",
+   "confRecord": "5-4"
+  },
+  {
+   "abbr": "PIT",
+   "team": "Pittsburgh Steelers",
+   "conf": "AFC",
+   "div": "AFC North",
+   "w": 8,
+   "l": 5,
+   "t": 0,
+   "pct": 0.615,
+   "seed": 6,
+   "clincher": "",
+   "streak": "L1",
+   "pf": 263,
+   "pa": 243,
+   "divRecord": "2-2",
    "confRecord": "5-4"
   },
   {
@@ -145,17 +145,17 @@
    "team": "Jacksonville Jaguars",
    "conf": "AFC",
    "div": "AFC South",
-   "w": 8,
+   "w": 9,
    "l": 4,
    "t": 0,
-   "pct": 0.667,
-   "seed": 4,
+   "pct": 0.692,
+   "seed": 3,
    "clincher": "",
-   "streak": "L1",
-   "pf": 333,
-   "pa": 214,
+   "streak": "W1",
+   "pf": 360,
+   "pa": 223,
    "divRecord": "3-1",
-   "confRecord": "7-2"
+   "confRecord": "8-2"
   },
   {
    "abbr": "HOU",

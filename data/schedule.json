@@ -1,8 +1,8 @@
 {
  "season": 2026,
- "updated": "2026-12-14T12:49:02+00:00",
+ "updated": "2026-12-15T10:50:14+00:00",
  "source": "nflverse",
- "currentWeek": 14,
+ "currentWeek": 15,
  "games": [
   {
    "id": "2026_01_NE_SEA",
@@ -2908,12 +2908,12 @@
    "date": "2026-12-15T01:15:00Z",
    "away": "PIT",
    "home": "JAX",
-   "awayScore": null,
-   "homeScore": null,
-   "state": "pre",
-   "completed": false,
-   "winner": null,
-   "detail": "",
+   "awayScore": 9,
+   "homeScore": 27,
+   "state": "post",
+   "completed": true,
+   "winner": "JAX",
+   "detail": "Final",
    "afcNorth": true
   },
   {
@@ -3197,6 +3197,34 @@
    "afcNorth": false
   },
   {
+   "id": "2026_16_CIN_IND",
+   "week": 16,
+   "date": "2026-12-26T21:30:00Z",
+   "away": "CIN",
+   "home": "IND",
+   "awayScore": null,
+   "homeScore": null,
+   "state": "pre",
+   "completed": false,
+   "winner": null,
+   "detail": "",
+   "afcNorth": true
+  },
+  {
+   "id": "2026_16_WAS_MIN",
+   "week": 16,
+   "date": "2026-12-27T01:00:00Z",
+   "away": "WSH",
+   "home": "MIN",
+   "awayScore": null,
+   "homeScore": null,
+   "state": "pre",
+   "completed": false,
+   "winner": null,
+   "detail": "",
+   "afcNorth": false
+  },
+  {
    "id": "2026_16_TB_ATL",
    "week": 16,
    "date": "2026-12-27T18:00:00Z",
@@ -3225,39 +3253,11 @@
    "afcNorth": true
   },
   {
-   "id": "2026_16_CIN_IND",
-   "week": 16,
-   "date": "2026-12-27T18:00:00Z",
-   "away": "CIN",
-   "home": "IND",
-   "awayScore": null,
-   "homeScore": null,
-   "state": "pre",
-   "completed": false,
-   "winner": null,
-   "detail": "",
-   "afcNorth": true
-  },
-  {
    "id": "2026_16_LAC_MIA",
    "week": 16,
    "date": "2026-12-27T18:00:00Z",
    "away": "LAC",
    "home": "MIA",
-   "awayScore": null,
-   "homeScore": null,
-   "state": "pre",
-   "completed": false,
-   "winner": null,
-   "detail": "",
-   "afcNorth": false
-  },
-  {
-   "id": "2026_16_WAS_MIN",
-   "week": 16,
-   "date": "2026-12-27T18:00:00Z",
-   "away": "WSH",
-   "home": "MIN",
    "awayScore": null,
    "homeScore": null,
    "state": "pre",
