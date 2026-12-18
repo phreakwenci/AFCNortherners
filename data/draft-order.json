@@ -1,6 +1,6 @@
 {
  "draftYear": 2027,
- "updated": "2026-12-18T04:15:20+00:00",
+ "updated": "2026-12-18T10:43:31+00:00",
  "projected": true,
  "note": "If the season ended today. Tiebreakers approximate.",
  "order": [
@@ -13,15 +13,15 @@
   },
   {
    "pick": 2,
-   "abbr": "TEN",
-   "team": "Tennessee Titans",
-   "record": "2-11",
+   "abbr": "LAC",
+   "team": "Los Angeles Chargers",
+   "record": "2-12",
    "afcNorth": false
   },
   {
    "pick": 3,
-   "abbr": "LAC",
-   "team": "Los Angeles Chargers",
+   "abbr": "TEN",
+   "team": "Tennessee Titans",
    "record": "2-11",
    "afcNorth": false
   },
@@ -225,7 +225,7 @@
    "pick": 32,
    "abbr": "SF",
    "team": "San Francisco 49ers",
-   "record": "12-1",
+   "record": "13-1",
    "afcNorth": false
   }
  ]
