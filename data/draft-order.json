@@ -1,6 +1,6 @@
 {
  "draftYear": 2027,
- "updated": "2026-12-19T17:38:32+00:00",
+ "updated": "2026-12-20T17:47:11+00:00",
  "projected": true,
  "note": "If the season ended today. Tiebreakers approximate.",
  "order": [
@@ -41,15 +41,15 @@
   },
   {
    "pick": 6,
-   "abbr": "ARI",
-   "team": "Arizona Cardinals",
-   "record": "4-9",
+   "abbr": "PHI",
+   "team": "Philadelphia Eagles",
+   "record": "4-10",
    "afcNorth": false
   },
   {
    "pick": 7,
-   "abbr": "PHI",
-   "team": "Philadelphia Eagles",
+   "abbr": "ARI",
+   "team": "Arizona Cardinals",
    "record": "4-9",
    "afcNorth": false
   },
@@ -162,7 +162,7 @@
    "pick": 23,
    "abbr": "SEA",
    "team": "Seattle Seahawks",
-   "record": "8-5",
+   "record": "9-5",
    "afcNorth": false
   },
   {
@@ -211,14 +211,14 @@
    "pick": 30,
    "abbr": "CHI",
    "team": "Chicago Bears",
-   "record": "11-2",
+   "record": "11-3",
    "afcNorth": false
   },
   {
    "pick": 31,
    "abbr": "BUF",
    "team": "Buffalo Bills",
-   "record": "11-2",
+   "record": "12-2",
    "afcNorth": false
   },
   {
