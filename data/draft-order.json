@@ -1,6 +1,6 @@
 {
  "draftYear": 2027,
- "updated": "2026-12-21T04:21:26+00:00",
+ "updated": "2026-12-21T12:12:09+00:00",
  "projected": true,
  "note": "If the season ended today. Tiebreakers approximate.",
  "order": [
@@ -181,29 +181,29 @@
   },
   {
    "pick": 26,
+   "abbr": "MIN",
+   "team": "Minnesota Vikings",
+   "record": "10-4",
+   "afcNorth": false
+  },
+  {
+   "pick": 27,
    "abbr": "JAX",
    "team": "Jacksonville Jaguars",
    "record": "10-4",
    "afcNorth": false
   },
   {
-   "pick": 27,
-   "abbr": "MIN",
-   "team": "Minnesota Vikings",
-   "record": "10-3",
-   "afcNorth": false
-  },
-  {
    "pick": 28,
-   "abbr": "DET",
-   "team": "Detroit Lions",
-   "record": "10-3",
+   "abbr": "DEN",
+   "team": "Denver Broncos",
+   "record": "11-3",
    "afcNorth": false
   },
   {
    "pick": 29,
-   "abbr": "DEN",
-   "team": "Denver Broncos",
+   "abbr": "DET",
+   "team": "Detroit Lions",
    "record": "11-3",
    "afcNorth": false
   },

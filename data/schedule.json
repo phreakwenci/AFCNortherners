@@ -1,6 +1,6 @@
 {
  "season": 2026,
- "updated": "2026-12-21T04:21:26+00:00",
+ "updated": "2026-12-21T12:12:09+00:00",
  "source": "nflverse",
  "currentWeek": 15,
  "games": [
@@ -3118,12 +3118,12 @@
    "date": "2026-12-21T01:20:00Z",
    "away": "DET",
    "home": "MIN",
-   "awayScore": null,
-   "homeScore": null,
-   "state": "pre",
-   "completed": false,
-   "winner": null,
-   "detail": "",
+   "awayScore": 27,
+   "homeScore": 24,
+   "state": "post",
+   "completed": true,
+   "winner": "DET",
+   "detail": "Final",
    "afcNorth": false
   },
   {
