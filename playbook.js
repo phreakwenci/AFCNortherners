@@ -445,7 +445,7 @@
         under:function(l,b){ return [[l+5,10],[l+5,W-10],[l+8,b]]; }}
   };
   var PRESET_ORDER = ['c0','c1','m2','c2','c3','c4'];
-  function simAvailable(p){ return p.ty==='run' || (p.ty==='pass' && !!p.pl); }
+  function simAvailable(p){ return p.ty==='run' || p.ty==='scramble' || (p.ty==='pass' && !!p.pl); }
 
   // ---------- reconstruction ----------
   // Field coords in yards: x 0..120 (left end zone 0-10, goal lines at 10 and 110),
