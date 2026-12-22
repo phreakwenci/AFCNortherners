@@ -381,7 +381,7 @@
     var p = current.p, avail = simAvailable(p), dsel = $('def'), badge = $('badge'), box = $('sim');
     var tb = $('toboard'); if (tb) tb.hidden = !window.PlaybookBoard;
     dsel.disabled = !avail;
-    dsel.title = avail ? 'Swap in a different defense' : 'The sandbox works on runs and targeted passes';
+    dsel.title = avail ? 'Swap in a different defense' : 'No defense options for this play';
     dsel.value = simKey;
     if (scene.sim){
       badge.textContent = 'SIMULATION · ' + scene.sim.name.toUpperCase();
@@ -396,7 +396,7 @@
       badge.classList.remove('pb-badge-sim');
       if (simKey && !avail){
         box.hidden = false;
-        box.innerHTML = '<div class="pb-simnote">The defense sandbox works on runs and targeted passes. Sacks, scrambles and throwaways have no intended target to test, so this play is shown as it happened.</div>';
+        box.innerHTML = '<div class="pb-simnote">There is no what-if for this kind of play, so it is shown as it happened.</div>';
       } else box.hidden = true;
     }
   }
@@ -445,7 +445,12 @@
         under:function(l,b){ return [[l+5,10],[l+5,W-10],[l+8,b]]; }}
   };
   var PRESET_ORDER = ['c0','c1','m2','c2','c3','c4'];
-  function simAvailable(p){ return p.ty==='run' || (p.ty==='pass' && !!p.pl); }
+  // every play type has a what-if: runs (box count), targeted passes (separation), and plays where
+  // the ball never went to a receiver: sacks, scrambles and throwaways (simKeep)
+  // Scramble what-ifs: seconds before a defender comes off his job, and closing speed in yd/s.
+  // Set by hand so man gives up more than zone and no coverage always wins (checked on all 2026 scrambles).
+  var MANREACT = 1.3, ZONEREACT = 1.0, CHASE = 6;
+  function simAvailable(p){ return p.ty==='run' || p.ty==='pass' || p.ty==='sack' || p.ty==='scramble'; }
 
   // ---------- reconstruction ----------
   // Field coords in yards: x 0..120 (left end zone 0-10, goal lines at 10 and 110),
@@ -640,7 +645,9 @@
         var tCatch = tThrow + flight;
       }
 
-      if (p.ty==='sack') {
+      if (S && !(p.ty==='pass' && p.pl)) {
+        simInfo = simKeep();
+      } else if (p.ty==='sack') {
         var sx = clampX(los + gain), tSack = tThrow + 0.3;
         go(qb, tSack, sx, by+0.8);
         ball.push([tSack, sx, by+0.8]);
@@ -841,6 +848,8 @@
     // ---- SIMULATION helpers (only used when a preset is chosen) ----
     function alignSim(S){
       var out = [], k, deep = S.deep(los, by);
+      // near the goal line the landmarks would sit past the back of the end zone
+      if (p.ty!=='run' && !p.pl) deep = deep.map(function(lm){ return [Math.min(lm[0], 118), lm[1]]; });
       if (p.ty==='run'){
         for (k=0;k<4;k++) out.push({a:actor('def', los+1.1, by+dlY[k]), kind:'box'});
         var nLBr = S.box-4;
@@ -994,6 +1003,129 @@
       lines.push((pressured ? 'Had he thrown it, the target would be <b>' : 'The target is <b>')+sep.toFixed(1)+' yds</b> from '+roleName+' at the catch point.');
       if (verdict==='OPEN' && p.c) lines.push('Yards after the catch are the real ones.');
       return { name:S.name, verdict:verdict, kind: verdict==='OPEN'?'good':verdict==='CONTESTED'?'neutral':'bad', lines:lines, sep:sep, pressured:pressured };
+    }
+
+    // The quarterback kept it (sack, scramble) or nobody was targeted. Routes aren't in the data for
+    // these plays, so nothing here claims a receiver was open: it only tests the rush and, on a
+    // scramble, whether this defense has someone who can get to the real running path sooner.
+    function simKeep(){
+      var isSack = p.ty==='sack', isScr = p.ty==='scramble', td = p.td && !p.dtd;
+      var blockers = 5 + backs.length;
+      var rushRoles = roles.filter(function(r){ return r.kind==='rush'; }), nR = rushRoles.length;
+      var real = p.rsh || 4, unb = Math.max(0, nR - blockers);
+      var free = rushRoles.slice().reverse().slice(0, unb).map(function(r){ return r.a; });
+      var tDue = isSack ? tThrow + 0.3 : isScr ? tThrow + 0.2 : tThrow;   // when the real play broke
+      var tPress = Infinity;
+      free.forEach(function(a){ var s0 = a.kf[0]; tPress = Math.min(tPress, T0 + 0.25 + Math.hypot(s0[1]-qx, s0[2]-by)/7.5); });
+      tPress = Math.max(tPress, tSet + 0.05);
+      var pressured = free.length > 0 && tPress < tDue - 0.05, tRush = pressured ? tPress : tDue;
+      var lines = [], verdict, kind;
+      var rushLine = 'Rush: <b>'+nR+'</b> vs <b>'+blockers+'</b> blockers. The real play saw <b>'+real+'</b>'+(p.rsh?'':' (estimated)')+'.';
+      if (unb && !pressured) rushLine += ' '+unb+' come'+(unb>1?'':'s')+' free, but '+(isScr?'he takes off':isSack?'no sooner than the real sack':'the ball is out')+(isSack?'.':' first.');
+      tag(qb, isScr ? (p.ui || p.qi) : p.qi);
+
+      // the real running path, used for scrambles
+      var sd = p.rl==='L' ? -1 : p.rl==='R' ? 1 : (by>W/2?-1:1);
+      var X = clampX(los + gain); if (td) X = Math.max(X, 110.8);
+      var Y = clampY(by + sd*9), bxq = qx+0.5, byq = by + sd*3;
+      var tEndR = tDue + Math.max(0.7, Math.hypot(X-bxq, Y-byq)/8.5 + 0.3);
+      function qAt(t){ var f = Math.max(0, Math.min(1, (t-tDue)/(tEndR-tDue))); return [bxq+(X-bxq)*f, byq+(Y-byq)*f]; }
+
+      var tCov = isScr ? tEndR : tDue + 0.6;
+      routes(recs, los, tCov, by);
+      roles.forEach(function(r){
+        if (r.kind==='man'){
+          var M = [r.a.kf[0][1], r.a.kf[0][2]];         // trails his man, never faster than 9 yd/s
+          for (var t=T0+0.1; t<=tCov+1e-6; t+=0.1){
+            var R = at(r.rec, Math.max(T0, t - S.lag));
+            var mx = R[0]-M[0], my = R[1]+(R[1]<by?0.5:-0.5)-M[1], md = Math.hypot(mx, my), mf = md > 0.9 ? 0.9/md : 1;
+            M = [M[0]+mx*mf, M[1]+my*mf]; go(r.a, t, M[0], M[1]);
+          }
+        } else if (r.kind==='zone'){
+          var Z = r.a.kf[0], dz = Math.hypot(r.lm[0]-Z[1], r.lm[1]-Z[2]);
+          go(r.a, T0 + Math.max(0.6, dz/6), r.lm[0], r.lm[1]);
+        }
+      });
+      rushRoles.forEach(function(r, ix){
+        if (free.indexOf(r.a) >= 0) go(r.a, tRush, qx+0.7, by+(ix%2?0.6:-0.6));
+        else go(r.a, tRush, qx+2.2+(ix%2)*0.3, by+((ix%5)-2)*1.3);
+      });
+
+      if (pressured){
+        ball.push([tPress, qx+0.4, by]);
+        end = tPress + 0.9;
+        verdict = isSack ? 'SACKED SOONER' : 'PRESSURE'; kind = 'bad';
+        events.push({t:tPress, text:verdict, x:qx, y:by, kind:'bad'});
+        lines.push(rushLine);
+        lines.push(unb+' come'+(unb>1?'':'s')+' free and reach'+(unb>1?'':'es')+' the QB '+(tDue-tPress).toFixed(1)+'s before '+(isSack?'the real sack':isScr?'he took off':'the real throw')+'.');
+      } else if (isSack){
+        lines.push(rushLine);
+        if (nR >= real){
+          var sx = clampX(los + gain);
+          go(qb, tDue, sx, by+0.8); ball.push([tDue, sx, by+0.8]);
+          rushRoles.slice(0, 2).forEach(function(r, ix){ put(r.a, tDue, sx+0.8, by+(ix?2:0.2)); });
+          end = tDue + 0.6; verdict = 'STILL SACKED'; kind = 'bad';
+          events.push({t:tDue, text:'SACK '+gain, x:sx, y:by, kind:'bad'});
+          lines.push(nR > real ? 'The line lost to fewer rushers than this, so the sack stands.' : 'Same size rush that got home in the real game, so the sack stands.');
+        } else {
+          ball.push([tDue + 0.6, qx+0.3, by]);
+          end = tDue + 1.0; verdict = 'TIME TO THROW'; kind = 'good';
+          events.push({t:tDue, text:'TIME TO THROW', x:qx, y:by, kind:'good'});
+          lines.push((real-nR)+' fewer rusher'+(real-nR>1?'s':'')+' than the one that got home, so the pocket holds past the real sack.');
+        }
+        lines.push('The data has no routes on a sack, so this only tests the rush, not who was open.');
+      } else if (isScr){
+        // man defenders are chasing receivers with their backs turned; zone defenders see him go
+        var hit = null;
+        roles.forEach(function(r){
+          if (r.kind==='rush') return;
+          r.tr = tDue + (r.kind==='man' ? MANREACT : ZONEREACT);
+          var P = at(r.a, r.tr);
+          for (var t = r.tr; t <= tEndR + 1e-6; t += 0.05){
+            var Q = qAt(t);
+            if (Math.hypot(P[0]-Q[0], P[1]-Q[1]) - 1 <= CHASE*(t - r.tr)){ if (!hit || t < hit.t) hit = {t:t, r:r, x:Q[0], y:Q[1]}; break; }
+          }
+        });
+        var sim = hit ? Math.round(hit.x - los) : gain;
+        var short = !!hit && hit.t < tEndR - 0.02 && sim < gain;
+        var tE = short ? hit.t : tEndR, ex = short ? hit.x : X, ey = short ? hit.y : Y;
+        go(qb, tDue, bxq, byq); go(qb, tE, ex, ey);
+        ball.push([tDue, bxq+0.3, byq],[tE, ex, ey]);
+        roles.forEach(function(r){
+          if (r.kind==='rush'){ runToward(r.a, tDue, tE, ex-1.5, ey-sd*1.5, 6.5); return; }
+          var P = at(r.a, Math.min(r.tr, tE));
+          r.a.kf = r.a.kf.filter(function(k){ return k[0] < Math.min(r.tr, tE) - 1e-6; });
+          go(r.a, Math.min(r.tr, tE), P[0], P[1]);
+          if (r.tr < tE - 1e-6){
+            if (short && r === hit.r){ var d = Math.hypot(ex-P[0], ey-P[1]), f = d > 0 ? Math.max(0, d-0.9)/d : 0; go(r.a, tE, P[0]+(ex-P[0])*f, P[1]+(ey-P[1])*f); }
+            else runToward(r.a, r.tr, tE, ex+1.6, ey+(P[1]<ey?-1.6:1.6), 7);
+          }
+        });
+        end = tE + 0.6;
+        var g = function(n){ return (n>0?'+':'')+n; };
+        if (short){
+          var nm = hit.r.kind==='man' ? 'A man defender comes off his receiver' : hit.r.label==='deep' ? 'A deep defender drives downhill' : hit.r.label==='robber' ? 'The robber is watching the QB' : 'An underneath defender has his eyes on the QB';
+          verdict = 'STOPPED AT '+g(sim); kind = 'bad';
+          events.push({t:tE, text:verdict, x:ex, y:ey, kind:'bad'});
+          lines.push('As played: '+(td?'a <b>touchdown</b> run of <b>':'a gain of <b>')+gain+'</b>.');
+          lines.push(nm+' and cuts him off '+(gain-sim)+' yd'+(gain-sim>1?'s':'')+' sooner.');
+        } else {
+          verdict = td ? 'STILL SCORES' : 'SAME RESULT'; kind = td || gain > 0 ? 'good' : 'neutral';
+          events.push({t:tE, text: td ? 'TOUCHDOWN' : g(gain), x:ex, y:ey, kind:kind});
+          lines.push('As played: '+(td?'a <b>touchdown</b> run of <b>':'a gain of <b>')+gain+'</b>.');
+          lines.push('Nobody in this coverage gets to him any sooner, so the real result is shown.');
+        }
+        lines.push(rushLine);
+        lines.push('Assumes he still takes off on the same path.');
+      } else {
+        ball.push([tThrow, qx+0.4, by]);
+        end = tThrow + 0.9; verdict = 'POCKET HOLDS'; kind = 'neutral';
+        events.push({t:tThrow, text:verdict, x:qx, y:by, kind:'neutral'});
+        lines.push(rushLine);
+        lines.push('No intended receiver is in the data, so this only tests the rush.');
+      }
+      if (p.fl || p.int) lines.push('The real play had a turnover or fumble. The what-if leaves that out.');
+      return { name:S.name, verdict:verdict, kind:kind, lines:lines, pressured:pressured };
     }
 
     function routes(list, los, t, by){
