@@ -1,6 +1,6 @@
 {
  "season": 2026,
- "updated": "2026-12-17T19:45:48+00:00",
+ "updated": "2026-12-18T03:46:08+00:00",
  "note": "Maintained by the weekly picks jobs from the Notion 'Weekly Picks' database. One entry per AFC North game; picks are team abbreviations, scores optional. 'unconfirmed' lists hosts whose on-air pick attribution hasn't been confirmed yet.",
  "hosts": [
   {
@@ -589,8 +589,7 @@
     "Rob": "23-20"
    },
    "unconfirmed": [
-    "Jan",
-    "Rob"
+    "Jan"
    ]
   },
   {
@@ -602,11 +601,10 @@
     "Chris": "CIN"
    },
    "scores": {
-    "Rob": "34-27",
+    "Rob": "35-31",
     "Chris": "33-24"
    },
    "unconfirmed": [
-    "Rob",
     "Chris"
    ]
   },
@@ -616,10 +614,12 @@
    "home": "PIT",
    "picks": {
     "Jan": "PIT",
-    "Chris": "PIT"
+    "Chris": "PIT",
+    "Rob": "PIT"
    },
    "scores": {
-    "Jan": "20-17"
+    "Jan": "20-17",
+    "Rob": "22-19"
    },
    "unconfirmed": [
     "Jan",
