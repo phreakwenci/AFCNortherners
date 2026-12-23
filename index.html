@@ -1275,8 +1275,17 @@
       SIGN ME UP
     </button>
 
+    <p id="nl-error" class="hidden text-sm text-red-400" role="alert"></p>
+
     <p class="text-xs text-gray-400">We'll never spam you.</p>
   </form>
+  <div id="nl-success" class="hidden text-center" role="status" tabindex="-1">
+    <h3 class="anton-font text-2xl text-yellow-500 mb-3">ONE MORE STEP!</h3>
+    <p class="text-white mb-3">We sent a confirmation email to
+      <strong id="nl-success-email" class="break-all"></strong>.
+      Tap the button in it and you're on the list.</p>
+    <p class="text-sm text-gray-400">Nothing there? Give it a few minutes, then check your spam or promotions folder.</p>
+  </div>
 </div>
                         </div>
                     </div>
@@ -2926,39 +2935,35 @@ async function htVote(id, vote) {
 }
 
 // ── Newsletter ────────────────────────────────────────────────────────────────
-async function submitNewsletter() {
-const email = document.querySelector('#newsletter input[type="email"]').value.trim();
-const team = document.querySelector('#newsletter select').value;
-const btn = document.getElementById('nl-submit-btn');
-const success = document.getElementById('nl-success');
-const err = document.getElementById('nl-error');
-if (!email) { err.classList.remove('hidden'); return; }
-err.classList.add('hidden');
-btn.textContent = 'SIGNING UP…'; btn.disabled = true;
-try {
-const params = new URLSearchParams();
-params.append('fields[email]', email);
-if (team) params.append('fields[team]', team);
-const res = await fetch('https://assets.mailerlite.com/jsonp/2194589/forms/182057923442116251/subscribe', {
-method: 'POST',
-headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-body: params.toString()
-});
-const data = await res.json();
-if (data.success) {
-btn.style.display = 'none';
-success.classList.remove('hidden');
-} else {
-err.textContent = 'Something went wrong — try again.';
-err.classList.remove('hidden');
-btn.textContent = 'SIGN ME UP'; btn.disabled = false;
+// Posts in the page so fans see the "confirm your email" step. Without JavaScript
+// the form still submits straight to MailerLite.
+async function submitNewsletter(event) {
+    event.preventDefault();
+    const form = event.target;
+    const btn = document.getElementById('nl-submit-btn');
+    const success = document.getElementById('nl-success');
+    const err = document.getElementById('nl-error');
+    if (btn.disabled) return;
+    err.classList.add('hidden');
+    btn.textContent = 'SIGNING UP…';
+    btn.disabled = true;
+    try {
+        const res = await fetch(form.action, { method: 'POST', body: new FormData(form) });
+        const data = await res.json();
+        if (!data.success) throw new Error('MailerLite rejected the sign-up');
+        document.getElementById('nl-success-email').textContent = document.getElementById('northbar-email').value.trim();
+        form.classList.add('hidden');
+        success.classList.remove('hidden');
+        success.focus();
+    } catch (e) {
+        console.error('Newsletter sign-up error:', e);
+        err.textContent = "That didn't go through. Check your email address and try again.";
+        err.classList.remove('hidden');
+        btn.textContent = 'SIGN ME UP';
+        btn.disabled = false;
+    }
 }
-} catch(e) {
-err.textContent = 'Network error — try again.';
-err.classList.remove('hidden');
-btn.textContent = 'SIGN ME UP'; btn.disabled = false;
-}
-}
+document.getElementById('northbar-form').addEventListener('submit', submitNewsletter);
     </script>
 </body>
 
