@@ -2964,7 +2964,8 @@ async function htSend(id, vote) {
     const d = await r.json().catch(() => ({}));
     if (!r.ok || !d.ok) {
         const err = new Error(d.error || 'vote failed');
-        err.retired = d.error === 'take not active' || d.error === 'not found';   // trying again won't help
+        // Only this answer means the take is gone. The Worker also says 'not found' when Airtable is briefly down, so that stays retryable.
+        err.retired = d.error === 'take not active';
         throw err;
     }
     afcTrack('hot_take_vote', { vote });
