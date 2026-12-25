@@ -1,0 +1,82 @@
+{
+ "videoId": "Ks9dcljWOco",
+ "date": "2026-12-22",
+ "published": "2026-12-23T19:46:50Z",
+ "kind": "Recap",
+ "week": 15,
+ "scoresWeek": 15,
+ "picksWeek": 16,
+ "title": "Week 15 Recap: Nobody in the North Wins",
+ "description": "The AFC North goes 0-2-2 in Week 15. Ravens-Steelers ends in a 13-13 tie, Carolina hangs 45 on the Bengals, and the Browns blow a 10-0 halftime lead to the Giants.",
+ "hosts": [
+  "Jan",
+  "Chris",
+  "Rob"
+ ],
+ "start": 580,
+ "recap": [
+  "Four AFC North teams played in Week 15 and not one of them won. Chris opens the show trying to explain how the Steelers sat 15 yards from first place in overtime and walked off with a 13-13 tie against a Ravens team that had lost eight straight.",
+  "Then it's Rob's turn. A week after beating the Chiefs, the Bengals lost 45-20 in Carolina. Rob has been digging into what's wrong with Joe Burrow, and he rules out the popular theories one at a time before landing on the ribs.",
+  "The Browns led the Giants 10-0 at halftime and lost 21-13. With no Browns fan at the table this week, the other three were happy to handle it. The show wraps with Week 16 predictions and an argument over which team to hate."
+ ],
+ "chapters": [
+  [
+   783,
+   "Ravens 13, Steelers 13: what happened in overtime?"
+  ],
+  [
+   1611,
+   "Panthers 45, Bengals 20: what's wrong with Joe Burrow?"
+  ],
+  [
+   2265,
+   "Giants 21, Browns 13: the second-half collapse"
+  ],
+  [
+   2769,
+   "Week 16 predictions"
+  ],
+  [
+   4298,
+   "Who do we hate this week?"
+  ]
+ ],
+ "quotes": [
+  {
+   "t": 1044,
+   "who": "Chris",
+   "about": "on Mike McCarthy in overtime",
+   "text": "And watching him look at that play card, just look like he's finding Waldo."
+  },
+  {
+   "t": 1340,
+   "who": "Jan",
+   "about": "on the Ravens tying the Steelers",
+   "text": "It doesn't really do much to cost us anything in the draft, and yet they still didn't win. So, best of both worlds."
+  },
+  {
+   "t": 2071,
+   "who": "Rob",
+   "about": "on the theories about Joe Burrow's slump",
+   "text": "It's not the hair. That was the most obvious one. And I spent hours, but it's not the hair."
+  },
+  {
+   "t": 2166,
+   "who": "Rob",
+   "about": "on how teams are playing Burrow",
+   "text": "If Joe doesn't get better, if his ribs don't improve, we're screwed."
+  },
+  {
+   "t": 2339,
+   "who": "Jan",
+   "about": "on Isaiah Likely helping the Giants beat Cleveland",
+   "text": "I always love watching former Ravens beat AFC North teams. It will never ever not be fun. Except unless it's us."
+  },
+  {
+   "t": 4356,
+   "who": "Rob",
+   "about": "on Bo Nix",
+   "text": "I want my quarterbacks to be winning the whole time."
+  }
+ ]
+}

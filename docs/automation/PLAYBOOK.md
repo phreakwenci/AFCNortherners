@@ -128,6 +128,14 @@ the site shows those with a "?" until Jan confirms (ticks Verified in Airtable) 
    - "On-air picks I heard last night" list so hosts can correct mis-attributions by replying.
 6. **Note to Jan only:** what you logged, anything you couldn't attribute (with quotes), hot takes added, gaps.
 7. Rebuild and publish `data/picks.json`.
+8. **Episode page:** for each new show transcript, write `data/episodes/<season>-week-<N>-<recap|predictions>.json` (copy the
+   shape of the newest file there) and publish it with the other data files. The "Update site data" workflow turns it into
+   `episodes/<slug>.html` and refreshes the episode list, sitemap and graded picks; dispatch it, then open the page to check.
+   - `recap`: 3 short paragraphs on what was discussed. Facts must match `data/schedule.json`; never state a stat you only heard on air.
+   - `chapters` and `quotes`: `t` is the second in the video where it starts. Read the transcript line, don't estimate.
+   - `quotes`: 5 or 6, only when the speaker is certain (named, or clear from context). Cut ums and repeats, mark any other cut
+     with "…", never add words. Skip swearing, accusations, injuries as jokes, politics and private people.
+   - `picksWeek` = the week predicted on the show; `scoresWeek` = the week recapped (leave out on a predictions-only episode).
 
 ## Job: THURSDAY — collect picks + reminders
 1. Read replies to this week's Wednesday email thread (and any direct replies from the six hosts since then).

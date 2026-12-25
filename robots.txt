@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://afcnortherners.com/sitemap.xml
