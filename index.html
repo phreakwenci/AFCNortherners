@@ -10,6 +10,15 @@
   gtag('js', new Date());
 
   try{var q=new URLSearchParams(location.search);if(q.get('internal')==='1')localStorage.setItem('afc_internal','1');if(q.get('internal')==='0')localStorage.removeItem('afc_internal');}catch(e){}var afcInt=false;try{afcInt=localStorage.getItem('afc_internal')==='1'}catch(e){}gtag('config','G-D45QW183ZD',afcInt?{traffic_type:'internal'}:{});
+  // Counts what people use (votes, sign-ups, plays shared...). Never sends names, emails or what they typed.
+  function afcTrack(name, data){ try { gtag('event', name, data || {}); } catch (e) {} }
+  document.addEventListener('click', function(e){
+    var a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
+    if (a.id === 'watch-latest') afcTrack('watch_latest');
+    else if (/patreon\.com/.test(a.href)) afcTrack('patreon_click');
+    else if (/twitch\.tv/.test(a.href)) afcTrack('twitch_click');
+    else if (/youtube\.com/.test(a.href)) afcTrack('youtube_click');
+  });
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -301,8 +310,8 @@
         }
     </style>
     <script>(function(){var q=new URLSearchParams(location.search),d=document.documentElement;if(q.get('overlay')){d.classList.add('pb-overlay');if(q.get('bar')==='1')d.classList.add('pb-bar');if(q.get('info')==='1')d.classList.add('pb-info');}})();</script>
-    <link rel="stylesheet" href="playbook.css">
-    <script src="playbook.js?v=20261222" defer></script>
+    <link rel="stylesheet" href="playbook.css?v=20261225">
+    <script src="playbook.js?v=20261225" defer></script>
 </head>
 
 <body class="min-h-screen flex flex-col bg-zinc-950">
@@ -522,6 +531,27 @@
         </div>
         <div class="absolute bottom-10 left-0 right-0 z-20 flex justify-center">
             <a href="#episodes" class="text-white animate-bounce"><i class="fas fa-chevron-down text-3xl"></i></a>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════
+     HOT TAKE OF THE MOMENT (filled by the Hot Take script; stays hidden if there is nothing to vote on)
+═══════════════════════════════════════ -->
+    <section id="hot-take" class="bg-zinc-900 border-y border-zinc-800 py-10" hidden>
+        <div class="container mx-auto px-4 max-w-3xl text-center">
+            <p class="text-yellow-500 text-sm font-bold tracking-widest mb-3">🔥 HOT TAKE METER</p>
+            <h2 id="hs-text" class="anton-font text-2xl md:text-4xl text-white leading-tight mb-6"></h2>
+            <div id="hs-vote" class="flex gap-3 justify-center max-w-md mx-auto">
+                <button type="button" class="ht-vote-btn" style="background:#16a34a;color:#fff;min-height:48px" onclick="hsVote('yes')">🔥 FIRE</button>
+                <button type="button" class="ht-vote-btn" style="background:#1d4ed8;color:#fff;min-height:48px" onclick="hsVote('no')">❄️ CAP</button>
+            </div>
+            <div id="hs-result" class="max-w-md mx-auto" hidden>
+                <div class="ht-bar-wrap mb-2"><div class="ht-bar" id="hs-bar" style="width:50%;background:linear-gradient(90deg,#16a34a,#22c55e)"></div></div>
+                <p id="hs-count" class="text-gray-300 text-sm mb-4"></p>
+                <button type="button" id="hs-next" onclick="hsNext()" class="bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-white font-bold px-6 py-3 rounded-md">NEXT TAKE</button>
+            </div>
+            <p id="hs-msg" class="text-red-400 text-sm mt-4" role="status"></p>
+            <button type="button" onclick="openHotTake()" class="text-gray-400 hover:text-white underline text-sm mt-4 bg-transparent border-0">See all the takes, or send us yours</button>
         </div>
     </section>
 
@@ -953,6 +983,7 @@
                             </optgroup>
                         </select>
                         <button class="pb-tbtn pb-toboard" id="pb-toboard" type="button" title="Open this play on the Draw board to edit it" hidden>✎ Edit on Draw board</button>
+                        <button class="pb-tbtn pb-share" id="pb-share" type="button" title="Copy a link to this exact play" hidden>🔗 Share this play</button>
                     </div>
                     <div class="pb-card" id="pb-card" hidden>
                         <div class="pb-situation" id="pb-situation"></div>
@@ -2396,6 +2427,7 @@ document.addEventListener('DOMContentLoaded',()=>{ loadNews(); setInterval(loadN
             transition: width 1s cubic-bezier(.4, 0, .2, 1);
         }
 
+        #hot-take [hidden] { display: none !important; }
         .ht-vote-btn {
             flex: 1;
             padding: .6rem;
@@ -2876,6 +2908,7 @@ async function htSubmit(ev) {
         document.getElementById('ht-form').reset(); htLane = null;
         document.querySelectorAll('.ht-lane').forEach(x => x.setAttribute('aria-checked', 'false'));
         document.getElementById('ht-count').textContent = '0/300';
+        afcTrack('hot_take_submit');
         htMsg(d.status === 'live'
             ? '🔥 You\'re on the meter! Close this and open the Hot Take Meter to see it.'
             : '🔥 Got it! This one gets a quick look from the hosts before it goes on the meter.', true);
@@ -2925,6 +2958,57 @@ function renderHotTakes() {
     }
 }
 
+// Sends one vote. Returns the real totals, or throws so the page never claims a vote that wasn't saved.
+async function htSend(id, vote) {
+    const r = await fetch(HT_VOTE, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, vote }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.ok) throw new Error(d.error || 'vote failed');
+    afcTrack('hot_take_vote', { vote });
+    return d;
+}
+
+// ── Hot take on the homepage ──
+// Reads the static copy of the takes, so page views never use up Airtable's request limit. Only a vote calls the API.
+let hsTakes = [], hsNow = null;
+async function hsStart() {
+    try {
+        const d = await (await fetch(HT_FALLBACK, { cache: 'no-cache' })).json();
+        hsTakes = htNormalize(d.takes || d).filter(x => !htVoted[x.id]).sort(() => Math.random() - 0.5);
+    } catch (e) { hsTakes = []; }
+    hsNext();
+}
+function hsNext() {
+    const box = document.getElementById('hot-take');
+    hsNow = hsTakes.find(x => !htVoted[x.id]) || null;
+    if (!hsNow) { box.hidden = true; return; }
+    document.getElementById('hs-text').textContent = hsNow.text;
+    document.getElementById('hs-vote').hidden = false;
+    document.getElementById('hs-result').hidden = true;
+    document.getElementById('hs-msg').textContent = '';
+    box.hidden = false;
+}
+async function hsVote(vote) {
+    if (!hsNow || hsNow.busy) return;
+    const take = hsNow, msg = document.getElementById('hs-msg');
+    take.busy = true; msg.textContent = '';
+    try {
+        const d = await htSend(take.id, vote);
+        htVoted[take.id] = vote; saveHtVoted();
+        document.getElementById('hs-vote').hidden = true;
+        document.getElementById('hs-result').hidden = false;
+        const total = (d.yes || 0) + (d.no || 0), count = document.getElementById('hs-count');
+        const pct = total ? Math.round((d.yes || 0) / total * 100) : 50;
+        document.getElementById('hs-bar').style.width = pct + '%';
+        count.textContent = !total ? 'You already voted on this one today.'
+            : total === 1 ? 'First vote is yours. Send it to a friend who disagrees.'
+            : pct + '% say Fire · ' + total + ' votes';
+        document.getElementById('hs-next').hidden = !hsTakes.some(x => !htVoted[x.id]);
+    } catch (e) {
+        msg.textContent = "Your vote didn't go through. Try again in a minute.";
+    } finally { take.busy = false; }
+}
+hsStart();
+
 async function htVote(id, vote) {
     if (htVoted[id] || !HT_VOTING) return;
     htVoted[id] = vote;
@@ -2939,15 +3023,15 @@ async function htVote(id, vote) {
         const bar = document.getElementById('bar-' + id);
         if (bar) bar.style.width = yesPct + '%';
     }, 50);
-    // Save the vote in Airtable through our Worker
+    // Save the vote through our Worker. If it fails, take it back so they can try again.
     try {
-        await fetch(HT_VOTE, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ id, vote })
-        });
+        await htSend(id, vote);
     } catch(err) {
         console.error('Vote submit error:', err);
+        delete htVoted[id]; saveHtVoted();
+        take[vote === 'yes' ? 'yes' : 'no']--;
+        renderHotTakes();
+        document.getElementById('ht-takes').insertAdjacentHTML('afterbegin', '<p class="text-center text-red-400 text-sm">That vote didn\'t go through. Try again in a minute.</p>');
     }
 }
 
@@ -2972,6 +3056,7 @@ async function submitNewsletter(event) {
         form.classList.add('hidden');
         success.classList.remove('hidden');
         success.focus();
+        afcTrack('newsletter_signup');
     } catch (e) {
         console.error('Newsletter sign-up error:', e);
         err.textContent = "That didn't go through. Check your email address and try again.";

@@ -380,6 +380,7 @@
   function renderSim(scene){
     var p = current.p, avail = simAvailable(p), dsel = $('def'), badge = $('badge'), box = $('sim');
     var tb = $('toboard'); if (tb) tb.hidden = !window.PlaybookBoard;
+    $('share').hidden = false;
     dsel.disabled = !avail;
     dsel.title = avail ? 'Swap in a different defense' : 'No defense options for this play';
     dsel.value = simKey;
@@ -407,7 +408,8 @@
     if (!reduceMotion) anim.play(); else anim.seek(1);
     writeHash();
   }
-  $('def').onchange = function(){ setDefense(this.value); };
+  function track(name, data){ if (window.afcTrack) window.afcTrack(name, data); }
+  $('def').onchange = function(){ setDefense(this.value); track('playbook_defense', { defense: this.value || 'as_played' }); };
 
   // ---------- hand-off to the Draw board ----------
   function boardLabel(){
@@ -1563,13 +1565,31 @@
     if (!OVERLAY && !root.hidden){ var st = root.querySelector('.pb-stage'); if (st) st.scrollIntoView({block:'start', behavior:'auto'}); }
   }
   window.addEventListener('hashchange', applyHash);
+  function playHash(){ return '#play=' + current.g.id + '.' + current.p.id + '.' + state.team + '.' + state.side + (simKey ? '.'+simKey : ''); }
   function writeHash(){
     if (!current) return;
     try {   // some embedded/sandboxed frames refuse history changes; sharing is a nicety, never fatal
-      history.replaceState(null, '', location.pathname + location.search +
-        '#play=' + current.g.id + '.' + current.p.id + '.' + state.team + '.' + state.side + (simKey ? '.'+simKey : ''));
+      history.replaceState(null, '', location.pathname + location.search + playHash());
     } catch (e) {}
   }
+  // Phones open their own share sheet; everywhere else the link is copied.
+  var shareTimer = null;
+  function shareSay(msg){
+    var b = $('share'); b.textContent = msg; clearTimeout(shareTimer);
+    shareTimer = setTimeout(function(){ b.textContent = '🔗 Share this play'; }, 2500);
+  }
+  $('share').onclick = function(){
+    if (!current) return;
+    var url = 'https://afcnortherners.com/' + playHash(), text = boardLabel();
+    track('playbook_share', { defense: simKey || 'as_played' });
+    if (navigator.share && window.matchMedia && matchMedia('(pointer: coarse)').matches){
+      navigator.share({ title: 'AFC Northerners Playbook', text: text, url: url }).catch(function(){});
+      return;
+    }
+    function manual(){ window.prompt('Copy this link:', url); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function(){ shareSay('✓ Link copied'); }, manual);
+    else manual();
+  };
 
   // ---------- wiring ----------
   function syncSeg(){ Array.prototype.forEach.call($('side').children, function(b){ b.setAttribute('aria-pressed', b.dataset.v===state.side?'true':'false'); }); }
