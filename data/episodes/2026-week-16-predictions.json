@@ -1,0 +1,67 @@
+{
+ "videoId": "Yr3Lb6WZQN4",
+ "date": "2026-12-22",
+ "published": "2026-12-23T07:43:46Z",
+ "kind": "Predictions",
+ "week": 16,
+ "picksWeek": 16,
+ "title": "Week 16 Predictions: Will Howard's First Start and a Tie on Purpose",
+ "description": "Jan, Chris and Rob pick Panthers-Steelers, Bengals-Colts and Browns-Ravens. All three fade Pittsburgh, Rob picks against his own Bengals, and somebody calls a 16-16 tie.",
+ "hosts": [
+  "Jan",
+  "Chris",
+  "Rob"
+ ],
+ "start": 0,
+ "recap": [
+  "Mason Rudolph is hurt, so Will Howard gets his first NFL start for Pittsburgh against a Panthers team that just scored 97 points in two weeks. All three hosts pick Carolina, including the Steelers guy. Jan starts at 24-17, talks himself out of it and lands on 32-6.",
+  "Jan and Chris both take the Bengals to beat the Colts on Saturday. Rob, the Bengals fan, does not. His instincts have been so bad lately that he's going with the opposite.",
+  "Browns at Ravens is the main event. Jan has Baltimore ending Cleveland's playoff hopes, Chris says the Browns win if they get back to running the ball, and Rob calls a 16-16 tie because he can."
+ ],
+ "chapters": [
+  [
+   10,
+   "Panthers at Steelers"
+  ],
+  [
+   614,
+   "Bengals at Colts"
+  ],
+  [
+   1172,
+   "Browns at Ravens"
+  ]
+ ],
+ "quotes": [
+  {
+   "t": 243,
+   "who": "Chris",
+   "about": "on Mike McCarthy after the tie",
+   "text": "I think that McCarthy may have just lost the team. I don't think he did after Rodgers. I think he may have just lost a team with a tie."
+  },
+  {
+   "t": 402,
+   "who": "Rob",
+   "about": "on Will Howard's chances",
+   "text": "There is a limit to the magic of backup quarterbacks."
+  },
+  {
+   "t": 1101,
+   "who": "Rob",
+   "about": "on picking against the Bengals",
+   "text": "My instincts are just so bad and misfiring so much that I got to go the opposite direction."
+  },
+  {
+   "t": 1278,
+   "who": "Jan",
+   "about": "on the 2-5 road record Cleveland brings to Baltimore",
+   "text": "The Browns … are walking right into a trap."
+  },
+  {
+   "t": 1448,
+   "who": "Chris",
+   "about": "on how the Browns win",
+   "text": "They're going to run the ball at least 35 times this week and win this game. If they run it less than that, they might be cooked."
+  }
+ ]
+}
