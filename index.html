@@ -14,8 +14,24 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AFC Northerners - The Ultimate AFC North Sports Talk Show</title>
+    <meta name="description" content="AFC Northerners is the weekly AFC North talk show: Ravens, Steelers, Browns and Bengals fans arguing ball live every Tuesday at 6:30 PM PT. Plus every NFL play animated, graded host picks and draft coverage.">
+    <link rel="canonical" href="https://afcnortherners.com/">
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="48x48" href="/Assets/img/web/icon-48.png">
+    <link rel="apple-touch-icon" href="/Assets/img/web/icon-180.png">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="AFC Northerners">
+    <meta property="og:title" content="AFC Northerners - The Ultimate AFC North Sports Talk Show">
+    <meta property="og:description" content="AFC Northerners is the weekly AFC North talk show: Ravens, Steelers, Browns and Bengals fans arguing ball live every Tuesday at 6:30 PM PT. Plus every NFL play animated, graded host picks and draft coverage.">
+    <meta property="og:url" content="https://afcnortherners.com/">
+    <meta property="og:image" content="https://afcnortherners.com/Assets/img/web/share.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="AFC Northerners show banner">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@afcnortherners">
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link
         href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Narrow:wght@400;700&family=Caveat:wght@400;700&family=Kalam:wght@400;700&family=Roboto+Mono:wght@400;700&display=swap"
         rel="stylesheet">
@@ -298,7 +314,7 @@
         <div class="container mx-auto px-4 py-3 flex md:flex-wrap justify-between items-center">
             <div class="flex items-center space-x-2 min-w-0 2xl:flex-shrink-0">
                 <img
-                src="https://raw.githubusercontent.com/phreakwenci/AFCNortherners/main/Assets/img/AFC%20NOTHERNERS%20YT%20LOGO%20(With%20Rob-Bengal).png"
+                src="Assets/img/web/logo.jpg"
                 alt="AFC Northerners Logo"
                 class="h-10 w-auto object-contain rounded-full"
                 onerror="this.style.display='none';document.getElementById('logo-fallback').style.display='flex';"
@@ -390,10 +406,33 @@
         (async function setHero() {
             let v = {videoId: 'izfj0GMiV9s', start: 0, end: 0};   // fallback if the data file can't load
             try { const r = await fetch('data/hero.json', {cache: 'no-cache'}); if (r.ok) { const j = await r.json(); if (j.videoId) v = j; } } catch (e) {}
+            if (document.readyState === 'loading') await new Promise(ok => document.addEventListener('DOMContentLoaded', ok, {once: true}));
             const q = new URLSearchParams({autoplay: 1, mute: 1, loop: 1, playlist: v.videoId, controls: 0, rel: 0, modestbranding: 1, playsinline: 1});
             if (v.start) q.set('start', v.start);
             if (v.end && v.end > v.start) q.set('end', v.end);
             document.getElementById('hero-video').src = 'https://www.youtube.com/embed/' + v.videoId + '?' + q.toString();
+            // The button and the live section use the same newest episode.
+            document.getElementById('watch-latest').href = 'https://www.youtube.com/watch?v=' + v.videoId + (v.start ? '&t=' + v.start + 's' : '');
+            const frame = document.getElementById('live-frame'), badge = document.getElementById('live-badge');
+            const episode = 'https://www.youtube.com/embed/' + v.videoId + (v.start ? '?start=' + v.start : '');
+            // Tuesdays 6:15-9:00 PM Pacific: show the Twitch stream. Twitch's own player says so if we're not on.
+            function isShowTime() {
+                const p = {};
+                new Intl.DateTimeFormat('en-US', {timeZone: 'America/Los_Angeles', weekday: 'short', hour: 'numeric', minute: 'numeric', hourCycle: 'h23'})
+                    .formatToParts(new Date()).forEach(x => p[x.type] = x.value);
+                const min = +p.hour * 60 + +p.minute;
+                return p.weekday === 'Tue' && min >= 18 * 60 + 15 && min < 21 * 60;
+            }
+            let showing = null;
+            function setLive() {
+                const on = isShowTime();
+                if (on === showing) return;
+                showing = on;
+                frame.src = on ? 'https://player.twitch.tv/?channel=afcnortherners&muted=true&parent=' + location.hostname : episode;
+                badge.textContent = on ? 'SHOW NIGHT' : 'LATEST EPISODE';
+                badge.classList.toggle('bg-red-600', on); badge.classList.toggle('bg-zinc-700', !on);
+            }
+            setLive(); setInterval(setLive, 30000);
         })();
     </script>
     <script>
@@ -421,7 +460,7 @@
             <div class="standings-header">
                 <div class="flex items-center gap-4">
                     <img
-                    src="https://raw.githubusercontent.com/phreakwenci/AFCNortherners/main/Assets/img/AFC%20NOTHERNERS%20YT%20LOGO%20(With%20Rob-Bengal).png"
+                    src="Assets/img/web/logo.jpg"
                     alt="AFC Northerners"
                     class="h-12 w-auto object-contain hidden sm:block"
                     onerror="this.style.display='none';"
@@ -467,7 +506,7 @@
                 <p class="text-xl md:text-2xl mb-10 text-gray-300">Browns • Steelers • Bengals • Ravens — the weekly
                     bar-brawl your timeline deserves.</p>
                 <div class="flex flex-col sm:flex-row justify-center gap-4">
-                    <a href="https://www.youtube.com/@afcnorthernersshow" target="_blank"
+                    <a id="watch-latest" href="https://www.youtube.com/@afcnorthernersshow" target="_blank"
                         class="bg-red-600 hover:bg-red-700 text-white px-8 py-4 rounded-md text-lg font-bold transition flex items-center justify-center shadow-[0_0_20px_rgba(229,57,57,0.4)]">
                         <i class="fab fa-youtube mr-3 text-xl"></i> WATCH LATEST EPISODE
                     </a>
@@ -581,12 +620,12 @@
             <div class="thumb-banner mb-8" id="thumb-banner">
                 <!-- Two image slots for crossfade; JS swaps classes -->
                 <img id="tb-img-a"
-                src="https://raw.githubusercontent.com/phreakwenci/AFCNortherners/main/Assets/img/AFC%20NOTHERNERS%20Thumbs%20-%202026%20(With%20Rob-Bengal).png"
+                src="Assets/img/web/thumbs.jpg"
                 class="tb-active tb-q0"
                 onerror="document.getElementById('thumb-banner').style.display='none';"
                 alt="AFC Northerners" />
                 <img id="tb-img-b"
-                src="https://raw.githubusercontent.com/phreakwenci/AFCNortherners/main/Assets/img/AFC%20NOTHERNERS%20Thumbs%20-%202026%20(With%20Rob-Bengal).png"
+                src="Assets/img/web/thumbs.jpg"
                 class="tb-hidden tb-q1"
                 alt="AFC Northerners" />
                 <div class="absolute inset-0 bg-gradient-to-r from-black/75 via-transparent to-black/75 flex items-center px-8"
@@ -708,7 +747,7 @@
                     class="bg-gray-800 rounded-xl overflow-hidden flex flex-col shadow-lg border-2 border-yellow-600/30">
                     <div class="relative aspect-video overflow-hidden">
                         <img
-                        src="https://raw.githubusercontent.com/phreakwenci/AFCNortherners/main/Assets/img/AFC%20Northerners%20YT%20Banner-1%20(Rob-Bengals).png"
+                        src="Assets/img/web/banner.jpg"
                         alt="AFC Northerners Banner"
                         class="w-full h-full object-cover"
                         onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"
@@ -1302,12 +1341,12 @@
             <div class="max-w-6xl mx-auto bg-gray-900 rounded-xl overflow-hidden border border-gray-800">
                 <div class="md:flex">
                     <div class="md:w-1/2 relative bg-black min-h-[300px]">
-                        <iframe
+                        <iframe id="live-frame" title="Latest episode, or the live stream on show night"
                             src="https://www.youtube.com/embed?listType=playlist&list=PLkJ5XJqeisbRD219Q6PwovRxQp8hdiviV&index=1"
 frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen class="absolute inset-0 w-full h-full"></iframe>
-                        <div
-                            class="absolute top-4 left-4 bg-zinc-700 text-white px-3 py-1 rounded-full text-sm font-bold">
-                            OFFLINE</div>
+                        <div id="live-badge"
+                            class="absolute top-4 left-4 bg-zinc-700 text-white px-3 py-1 rounded-full text-sm font-bold pointer-events-none">
+                            LATEST EPISODE</div>
                     </div>
                     <div class="md:w-1/2 p-8 md:p-12">
                         <div class="flex items-center mb-4 gap-3">
@@ -1568,32 +1607,10 @@ frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media
     <section id="sponsors" class="py-16 bg-zinc-900">
         <div class="container mx-auto px-4">
             <div class="text-center mb-12">
-                <h2 class="anton-font text-3xl md:text-4xl text-white mb-3">OUR PARTNERS</h2>
-                <p class="text-gray-400 text-sm">Brands that back the North</p>
+                <h2 class="anton-font text-3xl md:text-4xl text-white mb-3">PARTNER WITH US</h2>
+                <p class="text-gray-400 text-sm">Put your brand in front of AFC North fans</p>
             </div>
-            <!-- Placeholder slots — replace with real logos when sponsors come in -->
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-12">
-                <div class="flex flex-col items-center justify-center p-6 bg-zinc-800 rounded-xl h-28 border-2 border-dashed border-zinc-600 hover:border-yellow-600/50 transition group cursor-pointer"
-                    onclick="openSponsorModal()">
-                    <i class="fas fa-plus text-zinc-500 group-hover:text-yellow-500 text-2xl mb-2 transition"></i>
-                    <span class="text-zinc-500 group-hover:text-yellow-500 text-xs font-bold transition">YOUR BRAND</span>
-                </div>
-                <div class="flex flex-col items-center justify-center p-6 bg-zinc-800 rounded-xl h-28 border-2 border-dashed border-zinc-600 hover:border-yellow-600/50 transition group cursor-pointer"
-                    onclick="openSponsorModal()">
-                    <i class="fas fa-plus text-zinc-500 group-hover:text-yellow-500 text-2xl mb-2 transition"></i>
-                    <span class="text-zinc-500 group-hover:text-yellow-500 text-xs font-bold transition">YOUR BRAND</span>
-                </div>
-                <div class="flex flex-col items-center justify-center p-6 bg-zinc-800 rounded-xl h-28 border-2 border-dashed border-zinc-600 hover:border-yellow-600/50 transition group cursor-pointer"
-                    onclick="openSponsorModal()">
-                    <i class="fas fa-plus text-zinc-500 group-hover:text-yellow-500 text-2xl mb-2 transition"></i>
-                    <span class="text-zinc-500 group-hover:text-yellow-500 text-xs font-bold transition">YOUR BRAND</span>
-                </div>
-                <div class="flex flex-col items-center justify-center p-6 bg-zinc-800 rounded-xl h-28 border-2 border-dashed border-zinc-600 hover:border-yellow-600/50 transition group cursor-pointer"
-                    onclick="openSponsorModal()">
-                    <i class="fas fa-plus text-zinc-500 group-hover:text-yellow-500 text-2xl mb-2 transition"></i>
-                    <span class="text-zinc-500 group-hover:text-yellow-500 text-xs font-bold transition">YOUR BRAND</span>
-                </div>
-            </div>
+            <!-- When a sponsor signs on, add a logo grid here -->
             <!-- Sponsor pitch banner -->
             <div
                 class="max-w-3xl mx-auto bg-gradient-to-r from-yellow-900/40 to-zinc-800 rounded-2xl border border-yellow-600/30 p-8 flex flex-col md:flex-row items-center gap-6">
@@ -1619,7 +1636,7 @@ frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media
                 <div>
                     <div class="flex items-center space-x-2 mb-4">
                         <img
-                        src="https://raw.githubusercontent.com/phreakwenci/AFCNortherners/main/Assets/img/AFC%20NOTHERNERS%20YT%20LOGO%20(With%20Rob-Bengal).png"
+                        src="Assets/img/web/logo.jpg"
                         alt="AFC Northerners Logo"
                         class="h-10 w-auto object-contain rounded-full"
                     />
@@ -1676,7 +1693,7 @@ frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media
                         </li>
                         <li><button onclick="openContactModal()" class="text-gray-400 hover:text-white transition text-left bg-transparent border-0 text-sm" style="font-family:'Archivo Narrow',sans-serif;">Contact Us</button>
                         </li>
-                        <li><button onclick="openStandings()" class="text-gray-400 hover:text-yellow-400 transition text-left bg-transparent border-0 text-sm" style="font-family:'Archivo Narrow',sans-serif;">2025 Standings</button>
+                        <li><button onclick="openStandings()" class="text-gray-400 hover:text-yellow-400 transition text-left bg-transparent border-0 text-sm" style="font-family:'Archivo Narrow',sans-serif;">NFL Standings</button>
                         </li>
                     </ul>
                 </div>
