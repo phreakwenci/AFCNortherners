@@ -2962,7 +2962,11 @@ function renderHotTakes() {
 async function htSend(id, vote) {
     const r = await fetch(HT_VOTE, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, vote }) });
     const d = await r.json().catch(() => ({}));
-    if (!r.ok || !d.ok) throw new Error(d.error || 'vote failed');
+    if (!r.ok || !d.ok) {
+        const err = new Error(d.error || 'vote failed');
+        err.retired = d.error === 'take not active' || d.error === 'not found';   // trying again won't help
+        throw err;
+    }
     afcTrack('hot_take_vote', { vote });
     return d;
 }
@@ -3004,7 +3008,11 @@ async function hsVote(vote) {
             : pct + '% say Fire · ' + total + ' votes';
         document.getElementById('hs-next').hidden = !hsTakes.some(x => !htVoted[x.id]);
     } catch (e) {
-        msg.textContent = "Your vote didn't go through. Try again in a minute.";
+        if (e.retired) {           // this take came off the meter since the page's list was made: move on
+            hsTakes = hsTakes.filter(x => x !== take);
+            hsNext();
+            msg.textContent = 'That one just came off the meter. Here\'s another.';
+        } else msg.textContent = "Your vote didn't go through. Try again in a minute.";
     } finally { take.busy = false; }
 }
 hsStart();
@@ -3030,8 +3038,10 @@ async function htVote(id, vote) {
         console.error('Vote submit error:', err);
         delete htVoted[id]; saveHtVoted();
         take[vote === 'yes' ? 'yes' : 'no']--;
+        if (err.retired) HOT_TAKES = HOT_TAKES.filter(t => t.id !== id);
         renderHotTakes();
-        document.getElementById('ht-takes').insertAdjacentHTML('afterbegin', '<p class="text-center text-red-400 text-sm">That vote didn\'t go through. Try again in a minute.</p>');
+        document.getElementById('ht-takes').insertAdjacentHTML('afterbegin', '<p class="text-center text-red-400 text-sm">' +
+            (err.retired ? 'That take just came off the meter, so the vote wasn\'t counted.' : 'That vote didn\'t go through. Try again in a minute.') + '</p>');
     }
 }
 
