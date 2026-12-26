@@ -1,6 +1,6 @@
 {
  "draftYear": 2027,
- "updated": "2026-12-25T19:19:59+00:00",
+ "updated": "2026-12-26T18:06:05+00:00",
  "projected": true,
  "note": "If the season ended today. Tiebreakers approximate.",
  "order": [
@@ -111,24 +111,24 @@
   },
   {
    "pick": 16,
-   "abbr": "CLE",
-   "team": "Cleveland Browns",
-   "record": "8-6",
-   "afcNorth": true
+   "abbr": "GB",
+   "team": "Green Bay Packers",
+   "record": "8-7",
+   "afcNorth": false
   },
   {
    "pick": 17,
-   "abbr": "GB",
-   "team": "Green Bay Packers",
-   "record": "8-6",
+   "abbr": "LAR",
+   "team": "Los Angeles Rams",
+   "record": "8-7",
    "afcNorth": false
   },
   {
    "pick": 18,
-   "abbr": "LAR",
-   "team": "Los Angeles Rams",
+   "abbr": "CLE",
+   "team": "Cleveland Browns",
    "record": "8-6",
-   "afcNorth": false
+   "afcNorth": true
   },
   {
    "pick": 19,
@@ -176,7 +176,7 @@
    "pick": 25,
    "abbr": "SEA",
    "team": "Seattle Seahawks",
-   "record": "9-5",
+   "record": "10-5",
    "afcNorth": false
   },
   {
@@ -197,7 +197,7 @@
    "pick": 28,
    "abbr": "DEN",
    "team": "Denver Broncos",
-   "record": "11-3",
+   "record": "11-4",
    "afcNorth": false
   },
   {
@@ -211,14 +211,14 @@
    "pick": 30,
    "abbr": "CHI",
    "team": "Chicago Bears",
-   "record": "11-3",
+   "record": "12-3",
    "afcNorth": false
   },
   {
    "pick": 31,
    "abbr": "BUF",
    "team": "Buffalo Bills",
-   "record": "12-2",
+   "record": "13-2",
    "afcNorth": false
   },
   {
