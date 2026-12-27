@@ -1,6 +1,6 @@
 {
  "draftYear": 2027,
- "updated": "2026-12-26T18:06:05+00:00",
+ "updated": "2026-12-27T18:29:15+00:00",
  "projected": true,
  "note": "If the season ended today. Tiebreakers approximate.",
  "order": [
@@ -34,29 +34,29 @@
   },
   {
    "pick": 5,
+   "abbr": "IND",
+   "team": "Indianapolis Colts",
+   "record": "4-11",
+   "afcNorth": false
+  },
+  {
+   "pick": 6,
    "abbr": "ARI",
    "team": "Arizona Cardinals",
    "record": "4-10",
    "afcNorth": false
   },
   {
-   "pick": 6,
+   "pick": 7,
    "abbr": "ATL",
    "team": "Atlanta Falcons",
    "record": "4-10",
    "afcNorth": false
   },
   {
-   "pick": 7,
+   "pick": 8,
    "abbr": "NO",
    "team": "New Orleans Saints",
-   "record": "4-10",
-   "afcNorth": false
-  },
-  {
-   "pick": 8,
-   "abbr": "IND",
-   "team": "Indianapolis Colts",
    "record": "4-10",
    "afcNorth": false
   },
@@ -106,7 +106,7 @@
    "pick": 15,
    "abbr": "WSH",
    "team": "Washington Commanders",
-   "record": "6-7-1",
+   "record": "7-7-1",
    "afcNorth": false
   },
   {
@@ -160,30 +160,30 @@
   },
   {
    "pick": 23,
-   "abbr": "CIN",
-   "team": "Cincinnati Bengals",
-   "record": "9-5",
-   "afcNorth": true
-  },
-  {
-   "pick": 24,
    "abbr": "KC",
    "team": "Kansas City Chiefs",
    "record": "9-5",
    "afcNorth": false
   },
   {
-   "pick": 25,
-   "abbr": "SEA",
-   "team": "Seattle Seahawks",
+   "pick": 24,
+   "abbr": "MIN",
+   "team": "Minnesota Vikings",
    "record": "10-5",
    "afcNorth": false
   },
   {
+   "pick": 25,
+   "abbr": "CIN",
+   "team": "Cincinnati Bengals",
+   "record": "10-5",
+   "afcNorth": true
+  },
+  {
    "pick": 26,
-   "abbr": "MIN",
-   "team": "Minnesota Vikings",
-   "record": "10-4",
+   "abbr": "SEA",
+   "team": "Seattle Seahawks",
+   "record": "10-5",
    "afcNorth": false
   },
   {

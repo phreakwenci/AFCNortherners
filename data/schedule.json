@@ -1,6 +1,6 @@
 {
  "season": 2026,
- "updated": "2026-12-26T18:06:05+00:00",
+ "updated": "2026-12-27T18:29:15+00:00",
  "source": "nflverse",
  "currentWeek": 16,
  "games": [
@@ -3202,12 +3202,12 @@
    "date": "2026-12-26T21:30:00Z",
    "away": "CIN",
    "home": "IND",
-   "awayScore": null,
-   "homeScore": null,
-   "state": "pre",
-   "completed": false,
-   "winner": null,
-   "detail": "",
+   "awayScore": 41,
+   "homeScore": 23,
+   "state": "post",
+   "completed": true,
+   "winner": "CIN",
+   "detail": "Final",
    "afcNorth": true
   },
   {
@@ -3216,12 +3216,12 @@
    "date": "2026-12-27T01:00:00Z",
    "away": "WSH",
    "home": "MIN",
-   "awayScore": null,
-   "homeScore": null,
-   "state": "pre",
-   "completed": false,
-   "winner": null,
-   "detail": "",
+   "awayScore": 17,
+   "homeScore": 10,
+   "state": "post",
+   "completed": true,
+   "winner": "WSH",
+   "detail": "Final",
    "afcNorth": false
   },
   {
