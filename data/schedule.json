@@ -1,6 +1,6 @@
 {
  "season": 2026,
- "updated": "2026-12-27T18:29:15+00:00",
+ "updated": "2026-12-27T21:13:41+00:00",
  "source": "nflverse",
  "currentWeek": 16,
  "games": [
@@ -3286,12 +3286,12 @@
    "date": "2026-12-27T18:00:00Z",
    "away": "NE",
    "home": "NYJ",
-   "awayScore": null,
-   "homeScore": null,
-   "state": "pre",
-   "completed": false,
-   "winner": null,
-   "detail": "",
+   "awayScore": 0,
+   "homeScore": 34,
+   "state": "post",
+   "completed": true,
+   "winner": "NYJ",
+   "detail": "Final",
    "afcNorth": false
   },
   {

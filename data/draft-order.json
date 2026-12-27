@@ -1,6 +1,6 @@
 {
  "draftYear": 2027,
- "updated": "2026-12-27T18:29:15+00:00",
+ "updated": "2026-12-27T21:13:41+00:00",
  "projected": true,
  "note": "If the season ended today. Tiebreakers approximate.",
  "order": [
@@ -76,23 +76,23 @@
   },
   {
    "pick": 11,
-   "abbr": "NYJ",
-   "team": "New York Jets",
-   "record": "5-9",
-   "afcNorth": false
-  },
-  {
-   "pick": 12,
    "abbr": "DAL",
    "team": "Dallas Cowboys",
    "record": "5-9",
    "afcNorth": false
   },
   {
-   "pick": 13,
+   "pick": 12,
    "abbr": "TB",
    "team": "Tampa Bay Buccaneers",
    "record": "5-9",
+   "afcNorth": false
+  },
+  {
+   "pick": 13,
+   "abbr": "NYJ",
+   "team": "New York Jets",
+   "record": "6-9",
    "afcNorth": false
   },
   {
@@ -111,31 +111,31 @@
   },
   {
    "pick": 16,
+   "abbr": "NE",
+   "team": "New England Patriots",
+   "record": "8-7",
+   "afcNorth": false
+  },
+  {
+   "pick": 17,
    "abbr": "GB",
    "team": "Green Bay Packers",
    "record": "8-7",
    "afcNorth": false
   },
   {
-   "pick": 17,
+   "pick": 18,
    "abbr": "LAR",
    "team": "Los Angeles Rams",
    "record": "8-7",
    "afcNorth": false
   },
   {
-   "pick": 18,
+   "pick": 19,
    "abbr": "CLE",
    "team": "Cleveland Browns",
    "record": "8-6",
    "afcNorth": true
-  },
-  {
-   "pick": 19,
-   "abbr": "NE",
-   "team": "New England Patriots",
-   "record": "8-6",
-   "afcNorth": false
   },
   {
    "pick": 20,
