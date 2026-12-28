@@ -1,6 +1,6 @@
 {
  "draftYear": 2027,
- "updated": "2026-12-28T01:27:02+00:00",
+ "updated": "2026-12-28T05:03:08+00:00",
  "projected": true,
  "note": "If the season ended today. Tiebreakers approximate.",
  "order": [
@@ -64,7 +64,7 @@
    "pick": 9,
    "abbr": "DAL",
    "team": "Dallas Cowboys",
-   "record": "5-9",
+   "record": "5-10",
    "afcNorth": false
   },
   {
@@ -188,15 +188,15 @@
   },
   {
    "pick": 27,
-   "abbr": "JAX",
-   "team": "Jacksonville Jaguars",
-   "record": "10-4",
+   "abbr": "DEN",
+   "team": "Denver Broncos",
+   "record": "11-4",
    "afcNorth": false
   },
   {
    "pick": 28,
-   "abbr": "DEN",
-   "team": "Denver Broncos",
+   "abbr": "JAX",
+   "team": "Jacksonville Jaguars",
    "record": "11-4",
    "afcNorth": false
   },
