@@ -1,6 +1,6 @@
 {
  "draftYear": 2027,
- "updated": "2026-12-27T21:13:41+00:00",
+ "updated": "2026-12-28T01:27:02+00:00",
  "projected": true,
  "note": "If the season ended today. Tiebreakers approximate.",
  "order": [
@@ -8,90 +8,90 @@
    "pick": 1,
    "abbr": "MIA",
    "team": "Miami Dolphins",
-   "record": "1-13",
+   "record": "1-14",
    "afcNorth": false
   },
   {
    "pick": 2,
    "abbr": "LAC",
    "team": "Los Angeles Chargers",
-   "record": "2-12",
+   "record": "3-12",
    "afcNorth": false
   },
   {
    "pick": 3,
    "abbr": "TEN",
    "team": "Tennessee Titans",
-   "record": "3-11",
+   "record": "3-12",
    "afcNorth": false
   },
   {
    "pick": 4,
+   "abbr": "ARI",
+   "team": "Arizona Cardinals",
+   "record": "4-11",
+   "afcNorth": false
+  },
+  {
+   "pick": 5,
    "abbr": "PHI",
    "team": "Philadelphia Eagles",
    "record": "4-11",
    "afcNorth": false
   },
   {
-   "pick": 5,
+   "pick": 6,
+   "abbr": "ATL",
+   "team": "Atlanta Falcons",
+   "record": "4-11",
+   "afcNorth": false
+  },
+  {
+   "pick": 7,
    "abbr": "IND",
    "team": "Indianapolis Colts",
    "record": "4-11",
    "afcNorth": false
   },
   {
-   "pick": 6,
-   "abbr": "ARI",
-   "team": "Arizona Cardinals",
-   "record": "4-10",
-   "afcNorth": false
-  },
-  {
-   "pick": 7,
-   "abbr": "ATL",
-   "team": "Atlanta Falcons",
-   "record": "4-10",
-   "afcNorth": false
-  },
-  {
    "pick": 8,
    "abbr": "NO",
    "team": "New Orleans Saints",
-   "record": "4-10",
+   "record": "5-10",
    "afcNorth": false
   },
   {
    "pick": 9,
-   "abbr": "BAL",
-   "team": "Baltimore Ravens",
-   "record": "4-9-1",
-   "afcNorth": true
-  },
-  {
-   "pick": 10,
-   "abbr": "LV",
-   "team": "Las Vegas Raiders",
-   "record": "5-9",
-   "afcNorth": false
-  },
-  {
-   "pick": 11,
    "abbr": "DAL",
    "team": "Dallas Cowboys",
    "record": "5-9",
    "afcNorth": false
   },
   {
+   "pick": 10,
+   "abbr": "BAL",
+   "team": "Baltimore Ravens",
+   "record": "5-9-1",
+   "afcNorth": true
+  },
+  {
+   "pick": 11,
+   "abbr": "LV",
+   "team": "Las Vegas Raiders",
+   "record": "6-9",
+   "afcNorth": false
+  },
+  {
    "pick": 12,
-   "abbr": "TB",
-   "team": "Tampa Bay Buccaneers",
-   "record": "5-9",
+   "abbr": "NYJ",
+   "team": "New York Jets",
+   "record": "6-9",
    "afcNorth": false
   },
   {
    "pick": 13,
-   "abbr": "NYJ",
-   "team": "New York Jets",
+   "abbr": "TB",
+   "team": "Tampa Bay Buccaneers",
    "record": "6-9",
    "afcNorth": false
   },
@@ -111,10 +111,10 @@
   },
   {
    "pick": 16,
-   "abbr": "NE",
-   "team": "New England Patriots",
+   "abbr": "CLE",
+   "team": "Cleveland Browns",
    "record": "8-7",
-   "afcNorth": false
+   "afcNorth": true
   },
   {
    "pick": 17,
@@ -132,52 +132,52 @@
   },
   {
    "pick": 19,
-   "abbr": "CLE",
-   "team": "Cleveland Browns",
-   "record": "8-6",
-   "afcNorth": true
-  },
-  {
-   "pick": 20,
-   "abbr": "CAR",
-   "team": "Carolina Panthers",
-   "record": "8-6",
+   "abbr": "NE",
+   "team": "New England Patriots",
+   "record": "8-7",
    "afcNorth": false
   },
   {
+   "pick": 20,
+   "abbr": "PIT",
+   "team": "Pittsburgh Steelers",
+   "record": "8-6-1",
+   "afcNorth": true
+  },
+  {
    "pick": 21,
+   "abbr": "CAR",
+   "team": "Carolina Panthers",
+   "record": "9-6",
+   "afcNorth": false
+  },
+  {
+   "pick": 22,
    "abbr": "NYG",
    "team": "New York Giants",
    "record": "8-5-1",
    "afcNorth": false
   },
   {
-   "pick": 22,
-   "abbr": "PIT",
-   "team": "Pittsburgh Steelers",
-   "record": "8-5-1",
-   "afcNorth": true
-  },
-  {
    "pick": 23,
-   "abbr": "KC",
-   "team": "Kansas City Chiefs",
-   "record": "9-5",
-   "afcNorth": false
-  },
-  {
-   "pick": 24,
    "abbr": "MIN",
    "team": "Minnesota Vikings",
    "record": "10-5",
    "afcNorth": false
   },
   {
-   "pick": 25,
+   "pick": 24,
    "abbr": "CIN",
    "team": "Cincinnati Bengals",
    "record": "10-5",
    "afcNorth": true
+  },
+  {
+   "pick": 25,
+   "abbr": "KC",
+   "team": "Kansas City Chiefs",
+   "record": "10-5",
+   "afcNorth": false
   },
   {
    "pick": 26,
@@ -225,7 +225,7 @@
    "pick": 32,
    "abbr": "SF",
    "team": "San Francisco 49ers",
-   "record": "13-1",
+   "record": "13-2",
    "afcNorth": false
   }
  ]
