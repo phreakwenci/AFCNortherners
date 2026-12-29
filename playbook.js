@@ -340,6 +340,7 @@
     if (profBack && profBack.focus){ try { profBack.focus(); } catch (x) {} }
     profBack = null;
   }
+  var profReq = null;
   function openProfile(id, from){
     var w = current && current.g.who && current.g.who[id]; if (!w) return;
     if (!profEl){
@@ -359,12 +360,15 @@
     profBack = from || null;
     profEl.hidden = false;
     profEl.querySelector('.pb-prof-x').focus();
+    var req = profReq = {};              // a slow answer for a player who's since been closed must not fill this card
     loadTeamPlayers(team).then(function(d){
+      if (req !== profReq) return;
       var rec = d.players && d.players[id];
       if (rec && rec.n){ var nm = head.querySelector('.pb-prof-name'); if (nm) nm.textContent = rec.n; }
       body.innerHTML = (rec ? profileHTML(rec, w, team) : '<p class="pb-prof-note">No run or pass-play stats recorded for this player yet.</p>') +
         '<p class="pb-prof-foot">Built from the run and pass plays in this Playbook (no special teams), so tackle counts can run a little under the official box score.</p>';
     }).catch(function(){
+      if (req !== profReq) return;
       body.innerHTML = '<p class="pb-prof-note">Season stats show up after the next data refresh.</p>';
     });
   }
@@ -1406,6 +1410,8 @@
 
   // ---------- playback ----------
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // CSS can't stop SVG animations: park the tour badge's little route drawing on its last frame instead
+  if (reduceMotion) Array.prototype.forEach.call(document.querySelectorAll('.pb-guide-route'), function(v){ if (v.pauseAnimations){ v.setCurrentTime(2.5); v.pauseAnimations(); } });
   var anim = {
     scene:null, t:0, playing:false, last:0,
     load:function(s){ this.scene=s; this.t=0; this.stop(); camera(s); this.draw(); },

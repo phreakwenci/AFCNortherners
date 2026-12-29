@@ -163,6 +163,11 @@ def main():
     for vid, title, published in recent + list(wanted()):
         if vid in index:
             continue
+        # A transcript on disk that the index lost track of (a run that died before saving it): re-index, never overwrite.
+        saved = [f for f in sorted(os.listdir(OUT)) if f.endswith(f"_{vid}.txt")]
+        if saved:
+            index[vid] = {"title": title, "published": published, "file": saved[0]}
+            print("re-indexed", saved[0]); continue
         try:
             lines = api_transcript(token, vid) if token else scraper_transcript(vid)
         except Exception as e:

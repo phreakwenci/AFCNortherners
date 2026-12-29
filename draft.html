@@ -345,13 +345,19 @@ async function startLiveFeed() {
     const maxRound = test ? 3 : 7;
     const tick = async () => {
         const feed = await fetchEspnDraft(year, maxRound);
-        if (!feed || (feed.status === 'pre' && !test)) return false;
+        if (!feed) return null;                              // feed hiccup: try again on the next tick
+        if (feed.status === 'pre' && !test) return 'pre';
         LIVE = {...(LIVE || {}), draftYear: +year, status: test ? 'live' : feed.status, picks: feed.picks, source: 'ESPN', test: !!test};
         renderLive();
-        return feed.status === 'live';
+        return feed.status;
     };
-    const live = await tick();
-    if (live || test) setInterval(tick, test ? 60000 : 20000);
+    // Keep checking until the draft is final, so a tab opened before the first pick goes live by itself.
+    const loop = async () => {
+        const status = document.hidden ? null : await tick();
+        if (status === 'final' && !test) return;
+        setTimeout(loop, status === 'live' && !test ? 20000 : 60000);
+    };
+    loop();
 }
 
 (async function init() {
