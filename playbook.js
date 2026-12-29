@@ -1067,14 +1067,16 @@
         lines.push(rushLine);
         // More rushers than got home, or the same rush with man coverage taking away the quick throw: sack stands.
         // The same rush in front of a zone leaves someone underneath, so the ball comes out.
-        var size = Math.max(real, 4);
+        // A 3-man (or 2-man) rush gets home because of the extra men in coverage. Every preset sends at least
+        // four and drops fewer, so those sacks follow the same man/zone rule instead of always standing.
+        var size = Math.max(real, 4), xr = nR - real, dropped = real < 4;
         if (nR > size || (nR === size && S.man)){
           var sx = clampX(los + gain);
           go(qb, tDue, sx, by+0.8); ball.push([tDue, sx, by+0.8]);
           rushRoles.slice(0, 2).forEach(function(r, ix){ put(r.a, tDue, sx+0.8, by+(ix?2:0.2)); });
           end = tDue + 0.6; verdict = 'STILL SACKED'; kind = 'bad';
           events.push({t:tDue, text:'SACK '+gain, x:sx, y:by, kind:'bad'});
-          lines.push(nR > size ? 'The line lost to fewer rushers than this, so the sack stands.' : 'Tight man coverage takes away the quick throw, so the same rush still gets home.');
+          lines.push(nR > size ? 'The line lost to fewer rushers than this, so the sack stands.' : 'Tight man coverage takes away the quick throw, so '+(dropped ? 'the bigger rush gets home.' : 'the same rush still gets home.'));
         } else if (nR === size){
           // checkdown to the back, or the nearest receiver if nobody is in the backfield
           var out = backs[0] || recs.slice().sort(function(a, b){ return Math.abs(a.kf[0][2]-by) - Math.abs(b.kf[0][2]-by); })[0];
@@ -1082,7 +1084,7 @@
           ball.push([tOut, qx+0.3, by],[tGet, O[0], O[1]]);
           end = tGet + 0.7; verdict = 'BALL IS OUT'; kind = 'good';
           events.push({t:tGet, text:'BALL IS OUT', x:O[0], y:O[1], kind:'good'});
-          lines.push('Same size rush, but this zone leaves room underneath, so he can dump it off before the sack.');
+          lines.push(dropped ? 'The real defense rushed only '+real+' and dropped '+(11-real)+' into coverage. This one drops '+xr+' fewer, so he has somewhere to dump it off.' : 'Same size rush, but this zone leaves room underneath, so he can dump it off before the sack.');
           lines.push('QBs have been sacked on about <b>'+(SACKRATE[nR]||6)+'%</b> of dropbacks against '+nR+' rushers this season.');
           lines.push('Who he throws to is illustrative.');
         } else {
