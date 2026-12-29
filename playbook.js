@@ -451,6 +451,9 @@
   // the ball never went to a receiver: sacks, scrambles and throwaways (simKeep)
   // Scramble what-ifs: seconds before a defender comes off his job, and closing speed in yd/s.
   // Set by hand so man gives up more than zone and no coverage always wins (checked on all 2026 scrambles).
+  // Sack what-ifs: the same number of rushers does not repeat a sack by itself. Real sack rate per dropback
+  // by rushers sent, all 2026 games through Week 16 (nflverse participation data).
+  var SACKRATE = {4:6, 5:8, 6:10};
   var MANREACT = 1.3, ZONEREACT = 1.0, CHASE = 6;
   function simAvailable(p){ return p.ty==='run' || p.ty==='pass' || p.ty==='sack' || p.ty==='scramble'; }
 
@@ -1062,20 +1065,33 @@
         lines.push(unb+' come'+(unb>1?'':'s')+' free and reach'+(unb>1?'':'es')+' the QB '+(tDue-tPress).toFixed(1)+'s before '+(isSack?'the real sack':isScr?'he took off':'the real throw')+'.');
       } else if (isSack){
         lines.push(rushLine);
-        if (nR >= real){
+        // More rushers than got home, or the same rush with man coverage taking away the quick throw: sack stands.
+        // The same rush in front of a zone leaves someone underneath, so the ball comes out.
+        var size = Math.max(real, 4);
+        if (nR > size || (nR === size && S.man)){
           var sx = clampX(los + gain);
           go(qb, tDue, sx, by+0.8); ball.push([tDue, sx, by+0.8]);
           rushRoles.slice(0, 2).forEach(function(r, ix){ put(r.a, tDue, sx+0.8, by+(ix?2:0.2)); });
           end = tDue + 0.6; verdict = 'STILL SACKED'; kind = 'bad';
           events.push({t:tDue, text:'SACK '+gain, x:sx, y:by, kind:'bad'});
-          lines.push(nR > real ? 'The line lost to fewer rushers than this, so the sack stands.' : 'Same size rush that got home in the real game, so the sack stands.');
+          lines.push(nR > size ? 'The line lost to fewer rushers than this, so the sack stands.' : 'Tight man coverage takes away the quick throw, so the same rush still gets home.');
+        } else if (nR === size){
+          // checkdown to the back, or the nearest receiver if nobody is in the backfield
+          var out = backs[0] || recs.slice().sort(function(a, b){ return Math.abs(a.kf[0][2]-by) - Math.abs(b.kf[0][2]-by); })[0];
+          var tOut = tDue - 0.15, tGet = tOut + 0.45, O = at(out, tGet);
+          ball.push([tOut, qx+0.3, by],[tGet, O[0], O[1]]);
+          end = tGet + 0.7; verdict = 'BALL IS OUT'; kind = 'good';
+          events.push({t:tGet, text:'BALL IS OUT', x:O[0], y:O[1], kind:'good'});
+          lines.push('Same size rush, but this zone leaves room underneath, so he can dump it off before the sack.');
+          lines.push('QBs have been sacked on about <b>'+(SACKRATE[nR]||6)+'%</b> of dropbacks against '+nR+' rushers this season.');
+          lines.push('Who he throws to is illustrative.');
         } else {
           ball.push([tDue + 0.6, qx+0.3, by]);
           end = tDue + 1.0; verdict = 'TIME TO THROW'; kind = 'good';
           events.push({t:tDue, text:'TIME TO THROW', x:qx, y:by, kind:'good'});
           lines.push((real-nR)+' fewer rusher'+(real-nR>1?'s':'')+' than the one that got home, so the pocket holds past the real sack.');
         }
-        lines.push('The data has no routes on a sack, so this only tests the rush, not who was open.');
+        lines.push('The data has no routes on a sack, so nobody knows who was really open.');
       } else if (isScr){
         // man defenders are chasing receivers with their backs turned; zone defenders see him go
         var hit = null;
@@ -1612,7 +1628,7 @@
       if (root.hidden) return;
       var w0 = view.w, y0 = view.yards;
       sizeCanvas();
-      if (view.w === w0) return;                 // height-only resize (phone address bar): keep zoom and pan untouched
+      if (view.w === w0){ redraw(); return; }    // height-only resize (phone address bar): same zoom and pan, but sizing the canvas wiped it
       if (view.yards !== y0) camera(anim.scene); // phone <-> desktop layout switch: reframe
       redraw();
     });
