@@ -177,9 +177,11 @@ def main():
             print(f"skip short video {vid} ({title})"); continue
         date = (published or "")[:10] or "undated"
         path = os.path.join(OUT, f"{date}_{vid}.txt")
-        with open(path, "w") as f:
+        # Write under another name and rename when done, so a *_VID.txt file is always complete.
+        with open(path + ".part", "w") as f:
             f.write(f"# {title}\n# https://www.youtube.com/watch?v={vid}\n# published {published}\n\n")
             f.write("\n".join(f"[{ts(t)}] {x}" for t, x in lines) + "\n")
+        os.replace(path + ".part", path)
         index[vid] = {"title": title, "published": published, "file": os.path.basename(path)}
         print("saved", path)
 
