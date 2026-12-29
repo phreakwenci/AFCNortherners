@@ -311,7 +311,7 @@
     </style>
     <script>(function(){var q=new URLSearchParams(location.search),d=document.documentElement;if(q.get('overlay')){d.classList.add('pb-overlay');if(q.get('bar')==='1')d.classList.add('pb-bar');if(q.get('info')==='1')d.classList.add('pb-info');}})();</script>
     <link rel="stylesheet" href="playbook.css?v=20261225">
-    <script src="playbook.js?v=20261228b" defer></script>
+    <script src="playbook.js?v=20261228c" defer></script>
 </head>
 
 <body class="min-h-screen flex flex-col bg-zinc-950">
@@ -2825,7 +2825,7 @@ async function fetchHotTakes() {
         if (!res.ok) throw new Error('Hot Takes API ' + res.status);
         HOT_TAKES = htNormalize(await res.json());
         HT_VOTING = true;
-        if (HOT_TAKES.length) return;
+        return;                    // an empty list is a real answer: don't show old takes from the backup
     } catch (err) {
         console.warn('Hot Takes API unavailable, using fallback file', err);
     }
