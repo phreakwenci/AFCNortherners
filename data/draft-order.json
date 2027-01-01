@@ -1,6 +1,6 @@
 {
  "draftYear": 2027,
- "updated": "2026-12-28T23:23:16+00:00",
+ "updated": "2027-01-01T14:37:14+00:00",
  "projected": true,
  "note": "If the season ended today. Tiebreakers approximate.",
  "order": [
@@ -71,7 +71,7 @@
    "pick": 10,
    "abbr": "BAL",
    "team": "Baltimore Ravens",
-   "record": "5-9-1",
+   "record": "5-10-1",
    "afcNorth": true
   },
   {
@@ -139,23 +139,23 @@
   },
   {
    "pick": 20,
+   "abbr": "NYG",
+   "team": "New York Giants",
+   "record": "8-6-1",
+   "afcNorth": false
+  },
+  {
+   "pick": 21,
    "abbr": "PIT",
    "team": "Pittsburgh Steelers",
    "record": "8-6-1",
    "afcNorth": true
   },
   {
-   "pick": 21,
+   "pick": 22,
    "abbr": "CAR",
    "team": "Carolina Panthers",
    "record": "9-6",
-   "afcNorth": false
-  },
-  {
-   "pick": 22,
-   "abbr": "NYG",
-   "team": "New York Giants",
-   "record": "8-5-1",
    "afcNorth": false
   },
   {
@@ -167,24 +167,24 @@
   },
   {
    "pick": 24,
-   "abbr": "CIN",
-   "team": "Cincinnati Bengals",
-   "record": "10-5",
-   "afcNorth": true
-  },
-  {
-   "pick": 25,
    "abbr": "KC",
    "team": "Kansas City Chiefs",
    "record": "10-5",
    "afcNorth": false
   },
   {
-   "pick": 26,
+   "pick": 25,
    "abbr": "SEA",
    "team": "Seattle Seahawks",
    "record": "10-5",
    "afcNorth": false
+  },
+  {
+   "pick": 26,
+   "abbr": "CIN",
+   "team": "Cincinnati Bengals",
+   "record": "11-5",
+   "afcNorth": true
   },
   {
    "pick": 27,
@@ -202,15 +202,15 @@
   },
   {
    "pick": 29,
-   "abbr": "DET",
-   "team": "Detroit Lions",
-   "record": "11-3",
+   "abbr": "CHI",
+   "team": "Chicago Bears",
+   "record": "12-3",
    "afcNorth": false
   },
   {
    "pick": 30,
-   "abbr": "CHI",
-   "team": "Chicago Bears",
+   "abbr": "DET",
+   "team": "Detroit Lions",
    "record": "12-3",
    "afcNorth": false
   },

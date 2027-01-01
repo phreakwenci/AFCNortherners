@@ -1,8 +1,8 @@
 {
  "season": 2026,
- "updated": "2026-12-28T23:23:16+00:00",
+ "updated": "2027-01-01T14:37:14+00:00",
  "source": "nflverse",
- "currentWeek": 16,
+ "currentWeek": 17,
  "games": [
   {
    "id": "2026_01_NE_SEA",
@@ -3356,12 +3356,12 @@
    "date": "2026-12-29T01:15:00Z",
    "away": "NYG",
    "home": "DET",
-   "awayScore": null,
-   "homeScore": null,
-   "state": "pre",
-   "completed": false,
-   "winner": null,
-   "detail": "",
+   "awayScore": 10,
+   "homeScore": 17,
+   "state": "post",
+   "completed": true,
+   "winner": "DET",
+   "detail": "Final",
    "afcNorth": false
   },
   {
@@ -3370,12 +3370,12 @@
    "date": "2027-01-01T01:15:00Z",
    "away": "BAL",
    "home": "CIN",
-   "awayScore": null,
-   "homeScore": null,
-   "state": "pre",
-   "completed": false,
-   "winner": null,
-   "detail": "",
+   "awayScore": 30,
+   "homeScore": 37,
+   "state": "post",
+   "completed": true,
+   "winner": "CIN",
+   "detail": "Final/OT",
    "afcNorth": true
   },
   {
