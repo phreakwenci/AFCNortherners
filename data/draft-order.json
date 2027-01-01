@@ -1,6 +1,6 @@
 {
  "draftYear": 2027,
- "updated": "2026-12-31T20:32:59+00:00",
+ "updated": "2027-01-01T05:41:25+00:00",
  "projected": true,
  "note": "If the season ended today. Tiebreakers approximate.",
  "order": [
@@ -71,7 +71,7 @@
    "pick": 10,
    "abbr": "BAL",
    "team": "Baltimore Ravens",
-   "record": "5-9-1",
+   "record": "5-10-1",
    "afcNorth": true
   },
   {
@@ -167,24 +167,24 @@
   },
   {
    "pick": 24,
-   "abbr": "CIN",
-   "team": "Cincinnati Bengals",
-   "record": "10-5",
-   "afcNorth": true
-  },
-  {
-   "pick": 25,
    "abbr": "KC",
    "team": "Kansas City Chiefs",
    "record": "10-5",
    "afcNorth": false
   },
   {
-   "pick": 26,
+   "pick": 25,
    "abbr": "SEA",
    "team": "Seattle Seahawks",
    "record": "10-5",
    "afcNorth": false
+  },
+  {
+   "pick": 26,
+   "abbr": "CIN",
+   "team": "Cincinnati Bengals",
+   "record": "11-5",
+   "afcNorth": true
   },
   {
    "pick": 27,

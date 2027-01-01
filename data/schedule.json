@@ -1,6 +1,6 @@
 {
  "season": 2026,
- "updated": "2026-12-31T20:32:59+00:00",
+ "updated": "2027-01-01T05:41:25+00:00",
  "source": "nflverse",
  "currentWeek": 17,
  "games": [
@@ -3370,12 +3370,12 @@
    "date": "2027-01-01T01:15:00Z",
    "away": "BAL",
    "home": "CIN",
-   "awayScore": null,
-   "homeScore": null,
-   "state": "pre",
-   "completed": false,
-   "winner": null,
-   "detail": "",
+   "awayScore": 30,
+   "homeScore": 37,
+   "state": "post",
+   "completed": true,
+   "winner": "CIN",
+   "detail": "Final/OT",
    "afcNorth": true
   },
   {
